@@ -61,7 +61,7 @@ enum Theme {
     static func glassBorder(_ scheme: ColorScheme) -> LinearGradient {
         scheme == .dark
             ? LinearGradient(colors: [Color.white.opacity(0.38), Color.white.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            : LinearGradient(colors: [Color.black.opacity(0.10), Color.black.opacity(0.04)], startUnit: .topLeading, endUnit: .bottomTrailing)
+            : LinearGradient(colors: [Color.black.opacity(0.10), Color.black.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     /// 玻璃高光（深色才需要顶部亮边）

@@ -22,8 +22,8 @@ struct OceanBackground: View {
                     base,
                     with: .linearGradient(
                         .init(colors: stops),
-                        from: CGPoint(x: size.width / 2, y: 0),
-                        to: CGPoint(x: size.width / 2, y: size.height)
+                        startPoint: CGPoint(x: size.width / 2, y: 0),
+                        endPoint: CGPoint(x: size.width / 2, y: size.height)
                     )
                 )
                 let t = timeline.date.timeIntervalSince1970

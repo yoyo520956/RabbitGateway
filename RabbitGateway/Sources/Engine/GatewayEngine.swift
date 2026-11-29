@@ -420,7 +420,7 @@ final class GatewayEngine {
             // 每轮重新计算候选：冷却到期 / 用户启用渠道都会自动回归；
             // 本轮无可用渠道时，若还有渠道在冷却中就等到期重来（无限重试），
             // 只有不可能再有渠道回到可用（全部被禁用 / 无匹配模型）才退出。
-            let live = GatewayEngine.candidateChannels(
+            let live = candidateChannels(
                 model: resolved, group: group, prefer: channelID, token: token, in: store
             )
             if live.isEmpty {
@@ -433,7 +433,7 @@ final class GatewayEngine {
             if attemptCount >= GatewayEngine.attemptCap(settings: settings) { break outer }
 
             for (index, channel) in live.enumerated() {
-            let keys = channel.keys.filter(\.enabled)
+            let keys = channel.keys.filter { $0.enabled }
             let hasKeys = !keys.isEmpty
             var keyCursor = 0            // 当前 Key 下标；无 Key 时固定用 nil
             var rotatedOnce = false      // 本渠道是否已做过「换 Key 重试 1 次」
@@ -573,7 +573,7 @@ final class GatewayEngine {
             // 每轮重新计算候选：冷却到期 / 用户启用渠道都会自动回归；
             // 本轮无可用渠道时，若还有渠道在冷却中就等到期重来（无限重试），
             // 只有不可能再有渠道回到可用（全部被禁用 / 无匹配模型）才退出。
-            let live = GatewayEngine.candidateChannels(
+            let live = candidateChannels(
                 model: resolved, group: group, prefer: channelID, token: token, in: store
             )
             if live.isEmpty {
@@ -586,7 +586,7 @@ final class GatewayEngine {
             if attemptCount >= GatewayEngine.attemptCap(settings: settings) { break outer }
 
             for (index, channel) in live.enumerated() {
-            let keys = channel.keys.filter(\.enabled)
+            let keys = channel.keys.filter { $0.enabled }
             let hasKeys = !keys.isEmpty
             var keyCursor = 0
             var rotatedOnce = false
@@ -718,7 +718,7 @@ final class GatewayEngine {
     func fetchModels(channel: Channel) async throws -> [String] {
         let proto = channel.vendor.proto
         let base = normalizeBase(channel.baseURL, proto: proto)
-        let keys = channel.keys.filter(\.enabled)
+        let keys = channel.keys.filter { $0.enabled }
         guard !base.isEmpty, base != "https://" else { throw GatewayError.invalidBaseURL(channel.baseURL) }
         var request: URLRequest
         switch proto {
@@ -783,7 +783,7 @@ final class GatewayEngine {
             var message = "「\(testModel)」→ \(outcome.text.prefix(60))"
             // 既有行为保留：成功后把检测到的模型列表一并返回
             var detected: [String] = []
-            if let list = try? await fetchModels(channel) { detected = list }
+            if let list = try? await fetchModels(channel: channel) { detected = list }
             // 附加说明：若这次成功经历了故障转移 / 换 Key，一并告诉用户（加固策略可见）
             if outcome.attempts.count > 1 {
                 message += "（自动切换 \(outcome.attempts.count - 1) 次后成功）"
@@ -1013,9 +1013,9 @@ final class GatewayEngine {
     }
 
     private func billingJSON(request: URLRequest) async -> [String: Any]? {
-        guard let result = try? await session.data(for: request),
-              let http = result.response as? HTTPURLResponse, http.statusCode < 400,
-              let json = try? JSONSerialization.jsonObject(with: result.data) as? [String: Any] else { return nil }
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode < 400,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return json
     }
 

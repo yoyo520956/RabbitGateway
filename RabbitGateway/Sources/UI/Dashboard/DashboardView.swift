@@ -184,7 +184,7 @@ struct DashboardView: View {
                             }
                             .chartYAxis {
                                 AxisMarks(position: .leading) { _ in
-                                    AxisGridLabel()
+                                    AxisValueLabel()
                                         .font(Theme.display(.caption2))
                                 }
                             }
@@ -222,7 +222,7 @@ struct DashboardView: View {
                             }
                             .chartXAxis {
                                 AxisMarks { _ in
-                                    AxisGridLabel()
+                                    AxisValueLabel()
                                         .font(Theme.display(.caption2))
                                 }
                             }

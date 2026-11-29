@@ -50,7 +50,7 @@ struct ChannelsView: View {
         case cooldown = "冷却中"
         var symbol: String {
             switch self {
-            case all: return "tray.full.fill"
+            case .all: return "tray.full.fill"
             case .enabled: return "checkmark.circle.fill"
             case .disabled: return "pause.circle.fill"
             case .priority: return "arrow.up.circle.fill"
@@ -153,7 +153,7 @@ struct ChannelsView: View {
         }
         switch filter {
         case .all: break
-        case .enabled: list = list.filter(\.enabled)
+        case .enabled: list = list.filter { $0.enabled }
         case .disabled: list = list.filter { !$0.enabled }
         case .priority: break
         case .cooldown: list = list.filter { isCooling($0, now: Date()) }

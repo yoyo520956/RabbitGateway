@@ -519,7 +519,7 @@ struct ChannelEditorView: View {
         fetchLoading = true
         defer { fetchLoading = false }
         do {
-            let list = try await engine.fetchModels(draft)
+            let list = try await engine.fetchModels(channel: draft)
             let fresh = list.filter { !draft.models.contains($0) }
             draft.models += fresh
             // 拉到的模型同样走参数库自动匹配，这里汇总匹配情况

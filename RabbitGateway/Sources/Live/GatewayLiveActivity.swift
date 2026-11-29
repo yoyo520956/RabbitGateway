@@ -28,10 +28,10 @@ import WidgetKit
 
 /// 网关实时活动的静态属性 + 动态状态。
 /// ActivityAttributes 要求 ContentState 为 Codable & Hashable。
-struct GatewayActivityAttributes: ActivityAttributes {
+struct GatewayActivityAttributes: ActivityAttributes, Sendable {
 
     /// 动态状态：本轮请求的生命周期里会被反复 update。
-    public struct ContentState: Codable, Hashable {
+    public struct ContentState: Codable, Hashable, Sendable {
 
         /// 是否正在流式输出（打字机模式）
         var streaming: Bool = false
@@ -179,7 +179,7 @@ struct GatewayLiveActivityView: View {
     init() {}
 
     var body: some View {
-        ActivityConfiguration(for: GatewayActivityAttributes.self) { _ in
+        ActivityConfiguration(for: GatewayActivityAttributes.self) { context in
             // 锁屏实时活动
             LockScreenActivityView()
         } dynamicIsland: { context in
