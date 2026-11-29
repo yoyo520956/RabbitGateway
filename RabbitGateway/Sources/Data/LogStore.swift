@@ -27,7 +27,7 @@ final class LogStore {
         decoder.dateDecodingStrategy = .iso8601
         var loaded: [LogEntry] = []
         for line in text.split(separator: "\n") {
-            guard let d = Data(line.utf8.base64DecodedOrSelf()), let e = try? decoder.decode(LogEntry.self, from: d) else { continue }
+            guard let d = Data(line.utf8), let e = try? decoder.decode(LogEntry.self, from: d) else { continue }
             loaded.append(e)
         }
         entries = loaded.reversed()
@@ -123,9 +123,4 @@ final class LogStore {
         }
         return buckets.keys.sorted().map { (date: $0, calls: buckets[$0]!.calls, quota: buckets[$0]!.quota) }
     }
-}
-
-private extension Data {
-    /// JSONL 行在写入时就是原始 UTF-8 JSON，这里保持原样即可
-    func base64DecodedOrSelf() -> Data { self }
 }

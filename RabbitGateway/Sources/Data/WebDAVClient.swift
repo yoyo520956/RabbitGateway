@@ -161,7 +161,7 @@ final class WebDAVClient {
             return "找不到该服务器，请检查地址是否写错"
         case .cannotConnectToHost:
             return "无法连接服务器，请检查地址与端口"
-        case .secureConnectionFailed, .appTransportSecurityDisallowed:
+        case .secureConnectionFailed:
             return "安全连接失败，请确认服务器支持 HTTPS"
         case .cancelled:
             return "请求已取消"

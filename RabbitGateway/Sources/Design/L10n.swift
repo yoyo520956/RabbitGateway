@@ -42,10 +42,12 @@ enum L10nLang: String, Codable, CaseIterable, Identifiable {
 enum L10n {
 
     /// 取词条；args 按顺序替换 %@。
+    /// LocalizationStore 是 @MainActor 隔离的，读取当前语言必须回到主线程。
+    @MainActor
     static func t(_ key: String, _ args: String...) -> String {
         let table = table(for: LocalizationStore.shared.resolvedLang)
-        var text = table[key] ?? zhHansTable[key]
-        guard let resolved = text else { return "缺失:\(key)" }
+        let text = table[key] ?? zhHansTable[key]
+        guard var resolved = text else { return "缺失:\(key)" }
         if !args.isEmpty {
             for arg in args {
                 resolved = resolved.replacingOccurrences(of: "%@", with: arg, options: .literal, range: nil)
@@ -377,7 +379,7 @@ final class LocalizationStore {
 
     /// 取词条
     func t(_ key: String, _ args: String...) -> String {
-        L10n.t(key, args)
+        L10n.t(key, args...)
     }
 }
 
@@ -394,7 +396,7 @@ struct L10nText: View {
     }
 
     var body: some View {
-        Text(L10n.t(key, args))
+        Text(L10n.t(key, args...))
     }
 }
 
@@ -438,7 +440,10 @@ struct L10nLabel: View {
 
 /// View 扩展：直接 `L10nText("nav.dashboard")` 也能写（函数式注入默认参数版本）。
 extension View {
+    /// navigationTitle 只接受 Text / String，不能直接塞自定义 View，
+    /// 所以这里用 Text(L10n.t(...))；因为 t() 读了 LocalizationStore，语言切换时会自动刷新。
+    @MainActor
     func l10nTitle(_ key: String) -> some View {
-        self.navigationTitle(L10nText(key))
+        self.navigationTitle(Text(L10n.t(key)))
     }
 }

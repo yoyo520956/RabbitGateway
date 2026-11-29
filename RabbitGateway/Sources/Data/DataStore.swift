@@ -81,15 +81,21 @@ final class DataStore {
         var patched = merge(json, into: defaultsDict(AppData()))
         // 数组元素同样补默认值（渠道 / 令牌 / 分组 / 流水等都可能新增字段）。
         // 默认 AppData 的数组是空的，所以这里对每个已知列表类型显式给一个空样例当模板。
-        let templates: [(String, Any)] = [
-            ("channels", Channel()), ("tokens", Token()), ("modelRates", ModelRate()),
-            ("modelMappings", ModelMapping()), ("groups", ChannelGroup()),
-            ("redemptions", RedemptionCode()), ("ledger", QuotaLedgerEntry()),
-            ("channelModelRates", ChannelModelRate()), ("prompts", PromptPreset()),
+        // 注意：样例要用闭包包起来——defaultsDict 是泛型函数，直接传 Any 无法推断 T。
+        let templates: [(String, () -> [String: Any])] = [
+            ("channels", { defaultsDict(Channel()) }),
+            ("tokens", { defaultsDict(Token()) }),
+            ("modelRates", { defaultsDict(ModelRate()) }),
+            ("modelMappings", { defaultsDict(ModelMapping()) }),
+            ("groups", { defaultsDict(ChannelGroup()) }),
+            ("redemptions", { defaultsDict(RedemptionCode()) }),
+            ("ledger", { defaultsDict(QuotaLedgerEntry()) }),
+            ("channelModelRates", { defaultsDict(ChannelModelRate()) }),
+            ("prompts", { defaultsDict(PromptPreset()) }),
         ]
-        for (key, sample) in templates {
+        for (key, makeDefaults) in templates {
             guard let list = patched[key] as? [[String: Any]] else { continue }
-            patched[key] = list.map { merge($0, into: defaultsDict(sample)) }
+            patched[key] = list.map { merge($0, into: makeDefaults()) }
         }
         return (try? JSONSerialization.data(withJSONObject: patched)) ?? data
     }

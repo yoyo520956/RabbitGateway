@@ -236,8 +236,8 @@ struct ChannelGroup: Identifiable, Codable, Equatable {
 
 struct RedemptionCode: Identifiable, Codable, Equatable {
     var id: UUID = UUID()
-    var code: String
-    var quota: Double
+    var code: String = ""
+    var quota: Double = 0
     var status: RedemptionStatus = .unused
     var usedAt: Date?
     var createdAt: Date = Date()

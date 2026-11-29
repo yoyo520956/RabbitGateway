@@ -107,7 +107,8 @@ struct VideoTransferable: Transferable {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let name = "bg-" + UUID().uuidString
             let dest = dir.appendingPathComponent(name)
-            try? FileManager.default.moveItem(at: received, to: dest)
+            // FileRepresentation 的闭包收到的是 ReceivedTransferredFile，真实文件在 .file
+            try? FileManager.default.moveItem(at: received.file, to: dest)
             return VideoTransferable(url: dest, storedName: name)
         }
     }
