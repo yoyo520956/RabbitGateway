@@ -62,55 +62,63 @@ struct ModelSquareView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Section {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: Theme.Space.xs) {
-                            ForEach(SquareFilter.allCases) { item in
-                                Button {
-                                    filter = item
-                                    SoundCenter.shared.select()
-                                } label: {
-                                    Text(item.rawValue)
-                                        .font(Theme.display(.caption, weight: filter == item ? .semibold : .regular))
-                                        .padding(.horizontal, Theme.Space.sm)
-                                        .padding(.vertical, 6)
-                                        .background(
-                                            Capsule().fill(filter == item ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(.ultraThinMaterial))
-                                        )
-                                        .foregroundStyle(filter == item ? Color.white : Color.primary)
-                                        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, Theme.Space.xs)
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                }
+                filterSection
 
-                Section {
-                    if specs.isEmpty {
-                        EmptyStateView(systemImage: "magnifyingglass", title: "没有匹配的模型", message: "换个关键字或筛选条件试试。")
-                            .listRowBackground(Color.clear)
-                    } else {
-                        ForEach(specs) { spec in
-                            specRow(spec)
-                        }
-                    }
-                }
+                specsSection
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .searchable(text: $keyword, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索模型 / 厂商 / 别名")
-            .navigationTitle(L10nText("nav.models"))
+            .navigationTitle(Text(L10n.t("nav.models")))
             .toolbarBackground(.hidden, for: .navigationBar)
             .sheet(item: $adding) { spec in
                 ModelSquareDetailSheet(spec: spec)
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
+        }
+    }
+
+    private var specsSection: some View {
+        Section {
+            if specs.isEmpty {
+                EmptyStateView(systemImage: "magnifyingglass", title: "没有匹配的模型", message: "换个关键字或筛选条件试试。")
+                    .listRowBackground(Color.clear)
+            } else {
+                ForEach(specs) { spec in
+                    specRow(spec)
+                }
+            }
+        }
+    }
+
+    private var filterSection: some View {
+        Section {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Theme.Space.xs) {
+                    ForEach(SquareFilter.allCases) { item in
+                        Button {
+                            filter = item
+                            SoundCenter.shared.select()
+                        } label: {
+                            Text(item.rawValue)
+                                .font(Theme.display(.caption, weight: filter == item ? .semibold : .regular))
+                                .padding(.horizontal, Theme.Space.sm)
+                                .padding(.vertical, 6)
+                                .background(
+                                    Capsule().fill(filter == item ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(.ultraThinMaterial))
+                                )
+                                .foregroundStyle(filter == item ? Color.white : Color.primary)
+                                .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, Theme.Space.xs)
+            }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
     }
 
@@ -141,7 +149,7 @@ struct ModelSquareView: View {
                     Spacer(minLength: Theme.Space.xs)
                     Text(priceText(spec))
                         .font(Theme.mono(.caption2))
-                        .foregroundStyle(spec.inputPrice <= 0 && spec.outputPrice <= 0 ? Theme.success : Theme.secondary)
+                        .foregroundStyle(spec.inputPrice <= 0 && spec.outputPrice <= 0 ? Theme.success : Color.secondary)
                 }
                 HStack(spacing: Theme.Space.xs) {
                     TagChip(text: spec.vendor, color: Theme.brandBlue)

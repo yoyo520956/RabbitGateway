@@ -260,7 +260,7 @@ struct PromptLibraryView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "搜索标题 / 内容 / 标签"
             )
-            .navigationTitle(L10nText("nav.prompts"))
+            .navigationTitle(Text(L10n.t("nav.prompts")))
             .toolbar { toolbarContent }
             .sheet(item: $editing) { preset in
                 PromptEditorSheet(store: store, preset: preset)

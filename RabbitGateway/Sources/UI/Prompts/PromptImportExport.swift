@@ -102,10 +102,10 @@ enum PromptIO {
     static func renderText(_ presets: [PromptPreset]) -> String {
         var lines: [String] = [
             "# 兔子网关 · 提示词库导出",
-            "# 共 \(prespts.count) 条 · 生成于 \(Self.stamp(Date()))",
+            "# 共 \(presets.count) 条 · 生成于 \(Self.stamp(Date()))",
             "# 每条提示词以「###」开头，「标签：」一行可省略，# 开头的行是注释"
         ]
-        for preset in prompts {
+        for preset in presets {
             lines.append("")
             lines.append("### " + (preset.name.isEmpty ? "未命名提示词" : preset.name))
             if !preset.tags.isEmpty {

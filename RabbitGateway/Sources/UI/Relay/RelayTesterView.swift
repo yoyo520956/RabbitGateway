@@ -477,7 +477,7 @@ struct RelayTesterView: View {
                     ChannelsView()
                 }
             }
-            .navigationTitle(L10nText("nav.relay"))
+            .navigationTitle(Text(L10n.t("nav.relay")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
@@ -1142,7 +1142,7 @@ struct RelayTesterView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var caret: Text {
+    private var caret: some View {
         guard phase == .running else { return Text("") }
         return Text("▍")
             .foregroundStyle(Theme.brandCyan)

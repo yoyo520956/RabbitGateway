@@ -296,7 +296,7 @@ struct HealthCheckView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(L10nText("nav.health"))
+        .navigationTitle(Text(L10n.t("nav.health")))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { SoundCenter.shared.tap() }
     }

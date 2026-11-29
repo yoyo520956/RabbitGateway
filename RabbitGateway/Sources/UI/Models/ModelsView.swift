@@ -342,7 +342,7 @@ struct ModelsView: View {
             } message: {
                 Text(autoFillMessage)
             }
-            .navigationTitle(L10nText("nav.models"))
+            .navigationTitle(Text(L10n.t("nav.models")))
             .sheet(item: $editingRate) { rate in
                 ModelRateEditorView(rate: rate)
                     .presentationDetents([.large])
@@ -816,7 +816,7 @@ struct ModelMappingEditorView: View {
 
                             Text("设置后请求体会被重新构造，非必要不设置。")
                                 .font(Theme.display(.caption2))
-                                .foregroundStyle(.warning)
+                                .foregroundStyle(Theme.warning)
                         }
                     }
 

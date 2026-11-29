@@ -139,7 +139,7 @@ struct QuotaView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(L10nText("nav.quota"))
+            .navigationTitle(Text(L10n.t("nav.quota")))
             .navigationBarTitleDisplayMode(.large)
             .toolbarBackground(.hidden, for: .navigationBar)
             // 流水搜索：系统 .searchable，不再自绘搜索框

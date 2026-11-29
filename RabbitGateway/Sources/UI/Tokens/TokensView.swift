@@ -170,69 +170,7 @@ struct TokensView: View {
                 }
 
                 // 令牌主列表（原生 List 行）
-                Section {
-                    if filtered.isEmpty {
-                        emptyState
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    } else {
-                        ForEach(filtered) { token in
-                            tokenRow(token)
-                                .listRowBackground(glassRowBackground)
-                                .listRowInsets(rowInsets)
-                                .listRowSeparator(.hidden)
-                                // 右滑：删除（destructive）
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
-                                        SoundCenter.shared.tap()
-                                        pendingDelete = token
-                                    } label: {
-                                        Label("删除", systemImage: "trash")
-                                    }
-                                }
-                                // 左滑：启用 / 停用
-                                .swipeActions(edge: .leading) {
-                                    Button {
-                                        toggleEnabled(token)
-                                    } label: {
-                                        Label(
-                                            token.enabled ? "停用" : "启用",
-                                            systemImage: token.enabled ? "pause.circle" : "play.circle"
-                                        )
-                                    }
-                                    .tint(token.enabled ? Theme.warning : Theme.success)
-                                }
-                                // 长按：编辑 / 复制 Key / 删除
-                                .contextMenu {
-                                    Button {
-                                        SoundCenter.shared.tap()
-                                        editing = token
-                                    } label: {
-                                        Label("编辑", systemImage: "pencil")
-                                    }
-                                    Button {
-                                        copyKey(token)
-                                    } label: {
-                                        Label("复制 API Key", systemImage: "doc.on.doc")
-                                    }
-                                    Button(role: .destructive) {
-                                        pendingDelete = token
-                                    } label: {
-                                        Label("删除", systemImage: "trash")
-                                    }
-                                }
-                        }
-                    }
-                } header: {
-                    SectionHeader(title: "令牌", systemImage: "key.fill", color: Theme.brandPurple) {
-                        Text("\(filtered.count) / \(tokens.count)")
-                            .font(Theme.display(.caption2))
-                            .foregroundStyle(.secondary)
-                    }
-                } footer: {
-                    footer
-                }
+                tokenListSection
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -249,7 +187,7 @@ struct TokensView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "搜索令牌…"
             )
-            .navigationTitle(L10nText("nav.tokens"))
+            .navigationTitle(Text(L10n.t("nav.tokens")))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -291,6 +229,72 @@ struct TokensView: View {
             toastView
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: toast ?? "")
+    }
+
+    private var tokenListSection: some View {
+        Section {
+            if filtered.isEmpty {
+                emptyState
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            } else {
+                ForEach(filtered) { token in
+                    tokenRow(token)
+                        .listRowBackground(glassRowBackground)
+                        .listRowInsets(rowInsets)
+                        .listRowSeparator(.hidden)
+                        // 右滑：删除（destructive）
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                SoundCenter.shared.tap()
+                                pendingDelete = token
+                            } label: {
+                                Label("删除", systemImage: "trash")
+                            }
+                        }
+                        // 左滑：启用 / 停用
+                        .swipeActions(edge: .leading) {
+                            Button {
+                                toggleEnabled(token)
+                            } label: {
+                                Label(
+                                    token.enabled ? "停用" : "启用",
+                                    systemImage: token.enabled ? "pause.circle" : "play.circle"
+                                )
+                            }
+                            .tint(token.enabled ? Theme.warning : Theme.success)
+                        }
+                        // 长按：编辑 / 复制 Key / 删除
+                        .contextMenu {
+                            Button {
+                                SoundCenter.shared.tap()
+                                editing = token
+                            } label: {
+                                Label("编辑", systemImage: "pencil")
+                            }
+                            Button {
+                                copyKey(token)
+                            } label: {
+                                Label("复制 API Key", systemImage: "doc.on.doc")
+                            }
+                            Button(role: .destructive) {
+                                pendingDelete = token
+                            } label: {
+                                Label("删除", systemImage: "trash")
+                            }
+                        }
+                }
+            }
+        } header: {
+            SectionHeader(title: "令牌", systemImage: "key.fill", color: Theme.brandPurple) {
+                Text("\(filtered.count) / \(tokens.count)")
+                    .font(Theme.display(.caption2))
+                    .foregroundStyle(.secondary)
+            }
+        } footer: {
+            footer
+        }
     }
 
     // MARK: 顶部统计卡
@@ -913,7 +917,7 @@ struct TokenEditorSheet: View {
                 .tint(Theme.brandBlue)
 
                 if hasExpiry {
-                    DatePicker("过期时间", selection: $expiryDate, displayedComponents: [.dateAndTime])
+                    DatePicker("过期时间", selection: $expiryDate, displayedComponents: [.date, .hourAndMinute])
                         .font(Theme.display(.subheadline))
                         .tint(Theme.brandBlue)
                     Text("到期后状态变为「已过期」，Key 自动失效。")

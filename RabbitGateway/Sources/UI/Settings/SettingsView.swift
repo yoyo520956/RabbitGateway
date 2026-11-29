@@ -100,7 +100,7 @@ struct SettingsView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(L10nText("nav.settings"))
+            .navigationTitle(Text(L10n.t("nav.settings")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
         }
@@ -1006,7 +1006,7 @@ struct SettingsView: View {
                     StatTile(title: "日志", value: "\(store.logStore.entries.count)", systemImage: "list.bullet.rectangle.portrait.fill", tint: Theme.warning)
                 }
 
-                ShareLink(item: exportFile) {
+                ShareLink(item: exportFile, preview: SharePreview("导出配置 JSON")) {
                     HStack(spacing: Theme.Space.md) {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundStyle(Theme.brandBlue)
@@ -1505,7 +1505,7 @@ struct SettingsView: View {
     private func parsedQuotaInput(_ text: String) -> Double? {
         let cleaned = text
             .replacingOccurrences(of: ",", with: "")
-            .trimmingCharacters(in: .whitespace)
+            .trimmingCharacters(in: .whitespaces)
         guard !cleaned.isEmpty, let value = Double(cleaned), value >= 0 else { return nil }
         return value
     }
@@ -1672,7 +1672,7 @@ struct GroupEditorSheet: View {
     // MARK: - 动作
 
     private func commit() {
-        let trimmed = name.trimmingCharacters(in: .whitespaceAndNewlines)
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             inlineError = "分组名称不能为空。"
             return
