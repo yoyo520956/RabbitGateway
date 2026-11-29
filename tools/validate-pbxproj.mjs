@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * 校验生成的 project.pbxproj：
+ *  1) 花括号 / 圆括号配平
+ *  2) 对象 ID（24 位十六进制）唯一且所有引用都有定义
+ *  3) rootObject 指向 PBXProject
+ *  4) 引用的 Swift / 资源文件在磁盘上存在
+ * 运行：node tools/validate-pbxproj.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { scan as swiftScan } from './check-syntax.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, '..');
+const pbxPath = path.join(repoRoot, 'RabbitGateway.xcodeproj', 'project.pbxproj');
+const appDir = path.join(repoRoot, 'RabbitGateway');
+const src = fs.readFileSync(pbxPath, 'utf8');
+
+let failed = 0;
+const fail = (msg) => { console.error('  ✗ ' + msg); failed += 1; };
+const ok = (msg) => console.log('  ✓ ' + msg);
+
+/* 1) 配平 */
+let braces = 0;
+for (const ch of src) {
+  if (ch === '{') braces += 1;
+  if (ch === '}') braces -= 1;
+  if (braces < 0) break;
+}
+braces === 0 ? ok('花括号配平') : fail('花括号不配平（差 ' + braces + '）');
+
+/* 2) 对象定义与引用 */
+const declared = new Set();
+const declRe = /^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{/gm;
+let m;
+while ((m = declRe.exec(src)) !== null) declared.add(m[1]);
+ok('对象定义数: ' + declared.size);
+
+const refRe = /\b([0-9A-F]{24})\b/g;
+const referenced = new Set();
+while ((m = refRe.exec(src)) !== null) referenced.add(m[1]);
+const dangling = [...referenced].filter((id) => !declared.has(id));
+dangling.length === 0 ? ok('所有引用都有定义') : fail('悬空引用: ' + dangling.slice(0, 5).join(', '));
+
+const counts = {};
+for (const id of declared) counts[id] = 0;
+const declAll = [...src.matchAll(/^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{/gm)];
+declAll.length === declared.size ? ok('无重复定义') : fail('存在重复 ID 定义');
+
+/* 3) rootObject */
+const rootMatch = src.match(/rootObject = ([0-9A-F]{24})/);
+rootMatch && declared.has(rootMatch[1]) ? ok('rootObject 有效') : fail('rootObject 无效');
+
+/* 4) 文件存在性（pbxproj 里 FileRef 的 path 是相对其所在 Group 的文件名，需在 Sources 树里按名字解析） */
+const swiftRefs = [...src.matchAll(/sourcecode\.swift; path = ([^;]+); sourceTree/g)].map((x) => x[1]);
+const sourcesRoot = path.join(appDir, 'Sources');
+const diskFiles = [];
+(function collect(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) collect(p);
+    else if (e.name.endsWith('.swift')) diskFiles.push(p);
+  }
+})(sourcesRoot);
+const diskNames = new Map(diskFiles.map((f) => [path.basename(f), f]));
+for (const ref of swiftRefs) {
+  const disk = diskNames.get(ref);
+  if (!disk) { fail('Swift 文件不存在: ' + ref); continue; }
+  ok('引用 ' + ref + ' → ' + path.relative(appDir, disk));
+}
+const catRefs = [...src.matchAll(/explicitFileType = folder\.assetcatalog; name = ([^;]+);/g)].map((x) => x[1]);
+for (const f of catRefs) {
+  fs.existsSync(path.join(appDir, f)) ? ok('资源存在: ' + f) : fail('资源不存在: ' + f);
+}
+
+/* 5) Swift 源码检查：复用 check-syntax.mjs 的扫描器（字符串 / 注释 / 插值三态区分），
+       既查括号配平也查常见低级错误。 */
+for (const f of diskFiles) {
+  for (const p of swiftScan(fs.readFileSync(f, "utf8"))) fail(path.basename(f) + ": " + p);
+}
+ok("Swift 源码检查完成（括号配平 + 关键字，" + diskFiles.length + " 个文件）");
+
+/* 6) 反向检查：磁盘上的 Swift 文件必须都编入 pbxproj（防止新增文件漏进编译目标） */
+const refNames = new Set(swiftRefs.map((r) => path.basename(r)));
+for (const f of diskFiles) {
+  if (!refNames.has(path.basename(f))) fail("磁盘文件未编入工程: " + path.relative(appDir, f));
+}
+ok("磁盘 Swift 文件全部编入工程（" + diskFiles.length + " 个）");
+ok('Swift 源码括号配平检查完成（区分字符串/注释/插值，' + diskFiles.length + ' 个文件）');;
+console.log(failed === 0 ? '\n全部通过 ✔' : '\n失败 ' + failed + ' 项');
+process.exit(failed === 0 ? 0 : 1);

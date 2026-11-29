@@ -1,0 +1,25 @@
+# macOS / Xcode
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+
+# Xcode 构建产物
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcuserdatad
+*.xcscmblueprint
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# SwiftPM / SPM
+.build/
+.swiftpm/
+
+# 本地交付打包产物
+*.deliverable.zip

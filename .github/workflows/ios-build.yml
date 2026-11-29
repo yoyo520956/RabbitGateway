@@ -1,0 +1,205 @@
+name: iOS 云端编译打包
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: 编译配置
+        required: false
+        type: choice
+        options:
+          - Release
+          - Debug
+        default: Release
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - master
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  checks:
+    name: 工程自检（秒级）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 校验 project.pbxproj
+        run: node tools/validate-pbxproj.mjs
+
+      - name: Swift 源码语法检查
+        run: node tools/check-syntax.mjs
+
+      - name: 模型目录去重检查
+        run: node tools/check-catalog.mjs
+
+  build-ios:
+    name: 真机 IPA（unsigned，可重签名安装）
+    needs: checks
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      CONFIGURATION: ${{ github.event.inputs.configuration || 'Release' }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 选择 Xcode 16
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '16'
+
+      - name: 环境信息
+        run: |
+          xcodebuild -version
+          sw_vers
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: 编译（generic/platform=iOS，不签名）
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project RabbitGateway.xcodeproj \
+            -scheme RabbitGateway \
+            -configuration "$CONFIGURATION" \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build/xcodebuild-device.log
+
+      - name: 打包 unsigned IPA
+        run: |
+          set -e
+          APP="$PWD/build/DerivedData/Build/Products/${CONFIGURATION}-iphoneos/RabbitGateway.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::未找到构建产物 $APP"
+            ls -R "$PWD/build/DerivedData/Build/Products" || true
+            exit 1
+          fi
+          rm -f "$APP/embedded.mobileprovision"
+          rm -rf "$PWD/build/ipa/Payload"
+          mkdir -p "$PWD/build/ipa/Payload"
+          cp -R "$APP" "$PWD/build/ipa/Payload/"
+          ( cd "$PWD/build/ipa" && zip -qry "../RabbitGateway-unsigned.ipa" Payload )
+          echo "--- 产物信息 ---"
+          ls -lh "$PWD/build/RabbitGateway-unsigned.ipa"
+          echo "--- Bundle ID / 版本 ---"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"
+          echo "--- 架构 ---"
+          lipo -info "$APP/RabbitGateway"
+
+      - name: 可选 · 用 Apple 开发者证书签名（配置了密钥才会执行）
+        if: ${{ secrets.ASC_KEY_ID != '' }}
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+        run: |
+          set -e
+          if [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY" ] || [ -z "$DEVELOPMENT_TEAM" ]; then
+            echo "缺少 ASC_ISSUER_ID / ASC_PRIVATE_KEY / DEVELOPMENT_TEAM，跳过签名构建"
+            exit 0
+          fi
+          printf '%s' "$ASC_PRIVATE_KEY" | base64 --decode > "$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          rm -rf build/export build/RabbitGateway.xcarchive
+          xcodebuild archive \
+            -project RabbitGateway.xcodeproj \
+            -scheme RabbitGateway \
+            -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/RabbitGateway.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
+            CODE_SIGN_STYLE=Automatic
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>development</string>
+            <key>teamID</key><string>${DEVELOPMENT_TEAM}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>export</string>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/RabbitGateway.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$PWD/build/export"
+          IPA=$(find "$PWD/build/export" -name '*.ipa' | head -1)
+          if [ -z "$IPA" ]; then
+            echo "::error::导出目录里没有 .ipa"
+            exit 1
+          fi
+          cp "$IPA" "$PWD/build/RabbitGateway-signed.ipa"
+          ls -lh "$PWD/build/RabbitGateway-signed.ipa"
+
+      - name: 上传 unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RabbitGateway-unsigned-ipa
+          path: build/RabbitGateway-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 上传 signed IPA（有则传）
+        if: ${{ secrets.ASC_KEY_ID != '' && hashFiles('build/RabbitGateway-signed.ipa') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: RabbitGateway-signed-ipa
+          path: build/RabbitGateway-signed.ipa
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: 上传编译日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-logs
+          path: build/*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: 打标签时发布 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          FILE=build/RabbitGateway-unsigned.ipa
+          [ -f build/RabbitGateway-signed.ipa ] && FILE=build/RabbitGateway-signed.ipa
+          gh release create "$GITHUB_REF_NAME" "$FILE" \
+            --title "RabbitGateway $GITHUB_REF_NAME" \
+            --generate-notes \
+            || gh release upload "$GITHUB_REF_NAME" "$FILE" --clobber
