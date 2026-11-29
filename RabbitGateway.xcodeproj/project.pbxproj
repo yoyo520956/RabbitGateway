@@ -134,170 +134,187 @@
 		99A8ACE0674F1A0183A8DDC6 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				B6A2529844D23E43967D2092 /* RabbitGatewayApp.swift in Sources */,
-				7DD6AB25BB46C4D80F87D53E /* RootView.swift in Sources */,
-				6DE370769BDED68CE9AC6BB0 /* UptimeClock.swift in Sources */,
+				DAAAF22923ADCE5A286F7C60 /* RabbitGatewayApp.swift */,
+				252E7DBB55AA0D58F5F0573E /* RootView.swift */,
+				722D70E0B249E7D0B44F83FC /* UptimeClock.swift */,
 			);
- name = App; path = App;
+			 name = App;
+			 path = App;
 			sourceTree = "<group>";
 		};
 		821D343AB41A898D24A948D6 /* Data */ = {
 			isa = PBXGroup;
 			children = (
-				9FB11E4CBFBC3DD951A0E267 /* AutoBackupService.swift in Sources */,
-				E29FAC8BA3332BC2AB87BDDD /* BackupPayload.swift in Sources */,
-				E1FB0002C7D6D4BDFFBE4A70 /* DataStore.swift in Sources */,
-				DB94A9F519E7AF7F243DB587 /* LogStore.swift in Sources */,
-				8CD02DCD865BFEA059168CAC /* ModelCatalog.swift in Sources */,
-				4CE3E31162400E80E611CC9C /* Models.swift in Sources */,
-				114F8C42C540D4DE370177C3 /* WebDAVClient.swift in Sources */,
+				BDE39831418A75EA54BF8263 /* AutoBackupService.swift */,
+				91144F7280E4D930333767B1 /* BackupPayload.swift */,
+				5E090936C6C7FD64FD5EB286 /* DataStore.swift */,
+				85F0968FF2282242577B1720 /* LogStore.swift */,
+				B06B65B8ABE330A2C496748C /* ModelCatalog.swift */,
+				EF17546EDFBBE73D621A26EF /* Models.swift */,
+				141D43E71A018218E7FD822F /* WebDAVClient.swift */,
 			);
- name = Data; path = Data;
+			 name = Data;
+			 path = Data;
 			sourceTree = "<group>";
 		};
 		AF5248A4CB88271013DC62AE /* Design */ = {
 			isa = PBXGroup;
 			children = (
-				AFEA29E9DA11CB442C8A76AF /* AppBackgroundView.swift in Sources */,
-				18C38C9F6395670484AD334D /* Components.swift in Sources */,
-				AF9563CB34DD596548F0D847 /* FeedbackKind.swift in Sources */,
-				43F8F6B2EE8055486B5F91FC /* FeedbackPreviewView.swift in Sources */,
-				E6D280C9F80E500080882D6E /* GatewaySensoryFeedback.swift in Sources */,
-				0EFFB8EEDEB1212ACADB3804 /* GlassCard.swift in Sources */,
-				32E91B98BF6DB1D72F11A239 /* Haptics.swift in Sources */,
-				C46702F70B9A7FFDE87F20AB /* L10n.swift in Sources */,
-				E40608F87D10A674C08C3931 /* LanguageSettingsPreview.swift in Sources */,
-				F71E5C6552A8A23375495B8E /* OceanBackground.swift in Sources */,
-				18FF0EF90CBCA4ADC78B1C8C /* SoundCenter.swift in Sources */,
-				474B80E14420A9C53F70CFCB /* SpeechService.swift in Sources */,
-				FA4518B1B623AEF35565361E /* Theme.swift in Sources */,
+				AAC18DF09352FE7B2CECBA17 /* AppBackgroundView.swift */,
+				7DD319C34B1248E167FF7EAA /* Components.swift */,
+				A1CC00D477682D2B472A3292 /* FeedbackKind.swift */,
+				3ACB5B5F76CA45E1596C97FC /* FeedbackPreviewView.swift */,
+				9BD1245541058496162C6D53 /* GatewaySensoryFeedback.swift */,
+				0FF012467A42CBA79CA6953C /* GlassCard.swift */,
+				98B3D9910BD8AA9E7799FC4A /* Haptics.swift */,
+				31168CF18F90BE7032087E77 /* L10n.swift */,
+				72853935E74D19FBB60407FF /* LanguageSettingsPreview.swift */,
+				8208AB4375638E65C97C5314 /* OceanBackground.swift */,
+				9FEE5FF7685AEDC4CE16F87B /* SoundCenter.swift */,
+				60783CC7AC7C246201529A5C /* SpeechService.swift */,
+				5C0FCE6612595998EF6C27D0 /* Theme.swift */,
 			);
- name = Design; path = Design;
+			 name = Design;
+			 path = Design;
 			sourceTree = "<group>";
 		};
 		07B0EAE88532093771FB1BF5 /* Engine */ = {
 			isa = PBXGroup;
 			children = (
-				34246E8FB58C067DA1CF08D7 /* FailureNotifier.swift in Sources */,
-				0A84EF541B8DFAC18262C522 /* GatewayEngine.swift in Sources */,
+				F2D9600D3BFF55EFC0C51FF0 /* FailureNotifier.swift */,
+				36042FCF1583D9DEF8D8BED5 /* GatewayEngine.swift */,
 			);
- name = Engine; path = Engine;
+			 name = Engine;
+			 path = Engine;
 			sourceTree = "<group>";
 		};
 		D85E1FF737FEB225EF4009F9 /* Intents */ = {
 			isa = PBXGroup;
 			children = (
-				7DAB8C7DC40629AE46B2A9FE /* DeepLink.swift in Sources */,
-				5F86FDB1AF15A62B66343C85 /* GatewayAppIntents.swift in Sources */,
-				B2F45F98DFFB95295FF0DCD3 /* GatewayShortcutsProvider.swift in Sources */,
-				8A382F8F469EC233A380D326 /* IntentPreviewView.swift in Sources */,
+				6E68825A7C0032EBFADECBCA /* DeepLink.swift */,
+				3E379ADA31C84AA71170BBF9 /* GatewayAppIntents.swift */,
+				C4A65A28F21FC84AD3D5AAFF /* GatewayShortcutsProvider.swift */,
+				7A38362F5A5309DAF5700668 /* IntentPreviewView.swift */,
 			);
- name = Intents; path = Intents;
+			 name = Intents;
+			 path = Intents;
 			sourceTree = "<group>";
 		};
 		4F31681CE16AECCFFB1A45E9 /* Live */ = {
 			isa = PBXGroup;
 			children = (
-				0484F0B3AD5417BE20F40BE0 /* ActivityHeartbeat.swift in Sources */,
-				E938D86F1F1F7A5EAF7E1F05 /* GatewayLiveActivity.swift in Sources */,
-				D69105C04DCDF7E7B4A39F95 /* LiveActivityController.swift in Sources */,
+				5118CEB53A423BAEDA8CD061 /* ActivityHeartbeat.swift */,
+				DB9359BB589B94763591CEED /* GatewayLiveActivity.swift */,
+				5F01F739FEE0D8B289E891FA /* LiveActivityController.swift */,
 			);
- name = Live; path = Live;
+			 name = Live;
+			 path = Live;
 			sourceTree = "<group>";
 		};
 		EBCE8C593BA47C77D8692EB4 /* Channels */ = {
 			isa = PBXGroup;
 			children = (
-				ED930442D48F660DD316F91B /* ChannelBatchImportSheet.swift in Sources */,
-				41EF116438C3AC25D6386025 /* ChannelEditorView.swift in Sources */,
-				B465E48E35DC05A5CBB02EDF /* ChannelsView.swift in Sources */,
+				4006564AA473FF8019C899B6 /* ChannelBatchImportSheet.swift */,
+				1B8EA9AC43FA0446DEC9486A /* ChannelEditorView.swift */,
+				5BE54056F514D475F758C66C /* ChannelsView.swift */,
 			);
- name = Channels; path = Channels;
+			 name = Channels;
+			 path = Channels;
 			sourceTree = "<group>";
 		};
 		CF6DC43891CD3F386B700075 /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
-				01F9A7DC9540785F7EA7EA0C /* DashboardView.swift in Sources */,
+				3200B2F4DB4D3E3CFD81F036 /* DashboardView.swift */,
 			);
- name = Dashboard; path = Dashboard;
+			 name = Dashboard;
+			 path = Dashboard;
 			sourceTree = "<group>";
 		};
 		31907894323A77FE296A7B59 /* Health */ = {
 			isa = PBXGroup;
 			children = (
-				99AEBFBDAF358B14DCCD4F7F /* HealthCheckView.swift in Sources */,
+				5DBABDECC5026FA70BE33C06 /* HealthCheckView.swift */,
 			);
- name = Health; path = Health;
+			 name = Health;
+			 path = Health;
 			sourceTree = "<group>";
 		};
 		C621366062F5E2E2359D9113 /* Logs */ = {
 			isa = PBXGroup;
 			children = (
-				14DA4ECE56DEF15C28D3155D /* LogsView.swift in Sources */,
+				8E9F379B16F26EDFD30791AB /* LogsView.swift */,
 			);
- name = Logs; path = Logs;
+			 name = Logs;
+			 path = Logs;
 			sourceTree = "<group>";
 		};
 		D38BDD96263BF1A73907D32F /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				8C918BE8554B831DB20DB10A /* ModelSquareView.swift in Sources */,
-				B23D180E510B5BB1806FE13D /* ModelsView.swift in Sources */,
+				429A2736DDB2110CE1C1D10E /* ModelSquareView.swift */,
+				C7B173DFCB7151A7A1E0A16F /* ModelsView.swift */,
 			);
- name = Models; path = Models;
+			 name = Models;
+			 path = Models;
 			sourceTree = "<group>";
 		};
 		4BDEE12F46006D3CD41EC977 /* Prompts */ = {
 			isa = PBXGroup;
 			children = (
-				79F181E82BF28BDA696E3E5F /* PromptEditorSheet.swift in Sources */,
-				50AAC22A095EDE44A22BD286 /* PromptImportExport.swift in Sources */,
-				1948D4D413BDBF2B962C5686 /* PromptLibraryView.swift in Sources */,
-				45A759D8583BC866F92738EB /* PromptRow.swift in Sources */,
+				9C5A7419EF0F13518BD33799 /* PromptEditorSheet.swift */,
+				FA6501DA9B6CE5280F2F34C3 /* PromptImportExport.swift */,
+				CC14146AC709EE8919FF1274 /* PromptLibraryView.swift */,
+				EEF80E621E3344ACB3CAEC48 /* PromptRow.swift */,
 			);
- name = Prompts; path = Prompts;
+			 name = Prompts;
+			 path = Prompts;
 			sourceTree = "<group>";
 		};
 		A009DD57D4D6C8A60B8DDE58 /* Quota */ = {
 			isa = PBXGroup;
 			children = (
-				1EF342BAED62A0706D390032 /* QuotaView.swift in Sources */,
+				E7BF23DE4AE0A61EB18A6A8C /* QuotaView.swift */,
 			);
- name = Quota; path = Quota;
+			 name = Quota;
+			 path = Quota;
 			sourceTree = "<group>";
 		};
 		754A05FE60F6C7CBAF289AD4 /* Relay */ = {
 			isa = PBXGroup;
 			children = (
-				A85F54AA810E58B9EE31332F /* RelayTesterView.swift in Sources */,
+				C603E83AE6B706147628E2BA /* RelayTesterView.swift */,
 			);
- name = Relay; path = Relay;
+			 name = Relay;
+			 path = Relay;
 			sourceTree = "<group>";
 		};
 		D6AA32787E36D03D59523950 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
-				CAA25725D9532EE292AE771A /* BackupAutoCard.swift in Sources */,
-				EC5B7D494C6AE0374B1CEFB7 /* SettingsView.swift in Sources */,
+				0BBC71185412BF10BE2D066A /* BackupAutoCard.swift */,
+				5EF79D6E99EF1168EECF10DD /* SettingsView.swift */,
 			);
- name = Settings; path = Settings;
+			 name = Settings;
+			 path = Settings;
 			sourceTree = "<group>";
 		};
 		75D1210F1717EC9D19155292 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				1A7BB606A17C1052570E4123 /* FloatingOverlay.swift in Sources */,
+				41A48946EA7E277A6684E9C2 /* FloatingOverlay.swift */,
 			);
- name = Shared; path = Shared;
+			 name = Shared;
+			 path = Shared;
 			sourceTree = "<group>";
 		};
 		7CD3C5B5CA0FD9847EA3E0BE /* Tokens */ = {
 			isa = PBXGroup;
 			children = (
-				D8372D9D84D7E17B79BDD072 /* TokensView.swift in Sources */,
+				F8169582416DF104BFFECC87 /* TokensView.swift */,
 			);
- name = Tokens; path = Tokens;
+			 name = Tokens;
+			 path = Tokens;
 			sourceTree = "<group>";
 		};
 		692FE155E62FC60CB5468120 /* UI */ = {
@@ -315,16 +332,18 @@
 				75D1210F1717EC9D19155292,
 				7CD3C5B5CA0FD9847EA3E0BE,
 			);
- name = UI; path = UI;
+			 name = UI;
+			 path = UI;
 			sourceTree = "<group>";
 		};
 		00BD0A2B8585207D85982047 /* Widget */ = {
 			isa = PBXGroup;
 			children = (
-				C0C567EEDFCFDFD537C6D16D /* GatewayWidget.swift in Sources */,
-				0A93ED05B7C07C822B1A8235 /* WidgetSnapshot.swift in Sources */,
+				BDC65907DEA8AC94DCC161F7 /* GatewayWidget.swift */,
+				030B17A410892566A2ABB427 /* WidgetSnapshot.swift */,
 			);
- name = Widget; path = Widget;
+			 name = Widget;
+			 path = Widget;
 			sourceTree = "<group>";
 		};
 		A325BEEABC8B092ADF9C9B33 /* Sources */ = {
@@ -339,14 +358,15 @@
 				692FE155E62FC60CB5468120,
 				00BD0A2B8585207D85982047,
 			);
- name = Sources; path = Sources;
+			 name = Sources;
+			 path = Sources;
 			sourceTree = "<group>";
 		};
 		9A56705EB2CCFE696062C5BD /* RabbitGateway */ = {
 			isa = PBXGroup;
 			children = (
 				A325BEEABC8B092ADF9C9B33 /* Sources */,
-				49DE7798A2254C863788C0A2 /* Assets.xcassets in Resources */,
+				A4951814E9AD07A8815D0CB5 /* Assets.xcassets */,
 				5A8B80BAF24B59A985F527CE /* Info.plist */,
 			);
 			path = RabbitGateway;
@@ -435,7 +455,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				49DE7798A2254C863788C0A2 /* Assets.xcassets in Resources */,
+				A4951814E9AD07A8815D0CB5 /* Assets.xcassets */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -168,6 +168,19 @@ async function listJobs(repo, runId) {
   console.log('\n（失败的步骤可用网页查看完整日志：' + `https://github.com/${repo}/actions/runs/${runId}` + '）');
 }
 
+async function jobLog(repo, jobId, outFile) {
+  const res = await fetch(`${API}/repos/${repo}/actions/jobs/${jobId}/logs`, { headers: H, redirect: 'follow' });
+  if (!res.ok) throw new Error('取日志失败 ' + res.status);
+  const text = await res.text();
+  const dest = outFile || path.resolve(process.cwd(), '../_交付-导出/github-actions/joblog.txt');
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, text);
+  console.log('日志已保存：' + dest + '（' + text.length + ' 字符）');
+  const hits = text.split('\n').filter((l) => /error|warning:|failed|BUILD |xcodebuild:|Exception/i.test(l));
+  console.log('--- 关键行（前 60 条）---');
+  console.log(hits.slice(0, 60).join('\n'));
+}
+
 async function main() {
   if (!TOKEN) {
     console.error('缺少访问令牌：请设置环境变量 GITHUB_TOKEN=ghp_xxx');
@@ -179,6 +192,18 @@ async function main() {
   else if (cmd === 'jobs') {
     const run = opt('run', '') || (await latestRun(repo)).id;
     await listJobs(repo, run);
+  } else if (cmd === 'joblog') {
+    const job = opt('job', '');
+    if (!job) {
+      const run = opt('run', '') || (await latestRun(repo)).id;
+      const data = await api('GET', `/repos/${repo}/actions/runs/${run}/jobs?per_page=50`);
+      const failed = (data.jobs || []).find((j) => j.conclusion === 'failure') || (data.jobs || [])[0];
+      if (!failed) throw new Error('没有找到 job');
+      console.log('使用 job: ' + failed.name + ' (' + failed.id + ')');
+      await jobLog(repo, failed.id, opt('out', ''));
+    } else {
+      await jobLog(repo, job, opt('out', ''));
+    }
   } else if (cmd === 'watch') {
     const run = opt('run', '') || (await latestRun(repo)).id;
     await watchRun(repo, run, Number(opt('timeout', '3600')));

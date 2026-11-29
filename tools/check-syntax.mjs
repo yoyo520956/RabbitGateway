@@ -120,33 +120,38 @@ function walk(p) {
 }
 
 const root = resolve(here, '..');
-const args = process.argv.slice(2);
-let targets = [];
-if (args.length) {
-  for (const a of args) {
-    const f = resolve(a);
-    try {
-      targets.push(f.endsWith('.swift') ? [f] : walk(f)).flat();
-    } catch { /* 忽略不存在的路径 */ }
-  }
-} else {
-  targets = walk(resolve(root, 'RabbitGateway/Sources'));
-}
 
-let failed = 0;
-for (const f of targets.sort()) {
-  const src = readFileSync(f, 'utf8');
-  const problems = [...scan(src), ...lint(src)];
-  const rel = f.slice(root.length + 1);
-  if (problems.length) {
-    failed++;
-    console.log(`✗ ${rel}`);
-    for (const p of problems) console.log(`   - ${p}`);
+/** 直接运行本文件时才做全量扫描；被别的脚本 import 时只提供函数，不退出进程 */
+const invokedDirectly = process.argv[1] && process.argv[1].endsWith('check-syntax.mjs');
+if (invokedDirectly) {
+  const args = process.argv.slice(2);
+  let targets = [];
+  if (args.length) {
+    for (const a of args) {
+      const f = resolve(a);
+      try {
+        targets.push(f.endsWith('.swift') ? [f] : walk(f)).flat();
+      } catch { /* 忽略不存在的路径 */ }
+    }
   } else {
-    console.log(`✔ ${rel}`);
+    targets = walk(resolve(root, 'RabbitGateway/Sources'));
   }
+
+  let failed = 0;
+  for (const f of targets.sort()) {
+    const src = readFileSync(f, 'utf8');
+    const problems = [...scan(src), ...lint(src)];
+    const rel = f.slice(root.length + 1);
+    if (problems.length) {
+      failed++;
+      console.log(`✗ ${rel}`);
+      for (const p of problems) console.log(`   - ${p}`);
+    } else {
+      console.log(`✔ ${rel}`);
+    }
+  }
+  console.log(failed === 0
+    ? `\n全部通过 ✔（${targets.length} 个 Swift 文件，括号配平 + 关键字检查）`
+    : `\n${failed} 个文件有问题 ✗`);
+  process.exit(failed === 0 ? 0 : 1);
 }
-console.log(failed === 0
-  ? `\n全部通过 ✔（${targets.length} 个 Swift 文件，括号配平 + 关键字检查）`
-  : `\n${failed} 个文件有问题 ✗`);
-process.exit(failed === 0 ? 0 : 1);

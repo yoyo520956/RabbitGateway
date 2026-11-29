@@ -53,6 +53,34 @@ declAll.length === declared.size ? ok('无重复定义') : fail('存在重复 ID
 const rootMatch = src.match(/rootObject = ([0-9A-F]{24})/);
 rootMatch && declared.has(rootMatch[1]) ? ok('rootObject 有效') : fail('rootObject 无效');
 
+/* 3.5) 类型约束：引用的对象类型必须对得上
+   （历史上踩过的坑：PBXGroup 的 children 里误填 PBXBuildFile 的 ID，
+     Xcode 打开工程直接报 “-[PBXBuildFile group]: unrecognized selector”） */
+const isaOf = new Map();
+for (const mm of src.matchAll(/^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{\s*isa = ([A-Za-z]+);/gm)) isaOf.set(mm[1], mm[2]);
+
+let typeErrors = 0;
+// a) PBXBuildFile.fileRef 必须指向 PBXFileReference
+for (const mm of src.matchAll(/\{isa = PBXBuildFile; fileRef = ([0-9A-F]{24})/g)) {
+  const t = isaOf.get(mm[1]);
+  if (t !== 'PBXFileReference') { typeErrors++; fail('PBXBuildFile.fileRef 指向了 ' + (t || '未定义对象') + '（应为 PBXFileReference）: ' + mm[1]); }
+}
+// b) PBXGroup.children 只能是组 / 文件引用，不能是 PBXBuildFile
+for (const g of src.matchAll(/isa = PBXGroup;([\s\S]*?)\n\t\t\};/g)) {
+  const body = g[1];
+  const cm = body.match(/children = \(([\s\S]*?)\);/);
+  if (!cm) continue;
+  for (const c of cm[1].matchAll(/([0-9A-F]{24})/g)) {
+    const t = isaOf.get(c[1]);
+    if (!t) continue;
+    if (t === 'PBXBuildFile') { typeErrors++; fail('PBXGroup.children 里出现 PBXBuildFile（应为 PBXFileReference/PBXGroup）: ' + c[1]); }
+    else if (!['PBXGroup', 'PBXFileReference', 'PBXVariantGroup', 'PBXReferenceProxy', 'PBXGroup'].includes(t)) {
+      typeErrors++; fail('PBXGroup.children 里出现非法类型 ' + t + ': ' + c[1]);
+    }
+  }
+}
+if (typeErrors === 0) ok('对象类型约束正确（组→文件引用、build file→文件引用）');
+
 /* 4) 文件存在性（pbxproj 里 FileRef 的 path 是相对其所在 Group 的文件名，需在 Sources 树里按名字解析） */
 const swiftRefs = [...src.matchAll(/sourcecode\.swift; path = ([^;]+); sourceTree/g)].map((x) => x[1]);
 const sourcesRoot = path.join(appDir, 'Sources');

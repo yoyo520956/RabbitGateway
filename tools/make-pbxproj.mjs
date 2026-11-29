@@ -109,14 +109,16 @@ function emitGroup(name, groupPath, node) {
     const refID = fileRef(rel, 'swift');
     const phaseID = objID('build:' + rel);
     buildFileLines.push(`\t\t${phaseID} /* ${f} in Sources */ = {isa = PBXBuildFile; fileRef = ${refID} /* ${f} */; };`);
-    children.push(`${phaseID} /* ${f} in Sources */`);
+    // 注意：组的 children 必须引用 PBXFileReference（refID），不能引用 PBXBuildFile（phaseID），
+    // 否则 Xcode 打开工程会报 “-[PBXBuildFile group]: unrecognized selector”。
+    children.push(`${refID} /* ${f} */`);
   }
-  const pathLine = groupPath ? ` path = ${name};` : '';
-  const nameLine = name ? ` name = ${name};` : '';
+  const pathLine = groupPath ? `\t\t\t path = ${name};\n` : '';
+  const nameLine = name ? `\t\t\t name = ${name};\n` : '';
   groupLines.push(
     `\t\t${id} /* ${name} */ = {\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n` +
       children.map((c) => `\t\t\t\t${c},`).join('\n') +
-      `\n\t\t\t);\n${nameLine}${pathLine}\n\t\t\tsourceTree = "<group>";\n\t\t};`
+      `\n\t\t\t);\n${nameLine}${pathLine}\t\t\tsourceTree = "<group>";\n\t\t};`
   );
   return id;
 }
@@ -195,7 +197,8 @@ for (const rel of resourcePaths) {
   const refID = fileRef(rel, 'catalog');
   const bfID = objID('build:resource:' + rel);
   resourceBuildFileLines.push(`\t\t${bfID} /* ${rel} in Resources */ = {isa = PBXBuildFile; fileRef = ${refID} /* ${rel} */; };`);
-  resourceChildren.push(`${bfID} /* ${rel} in Resources */`);
+  // 组的 children 同样要引用 PBXFileReference，而不是 PBXBuildFile
+  resourceChildren.push(`${refID} /* ${rel} */`);
 }
 const plainChildren = resourcePaths.length || plainPaths.length ? [] : [];
 for (const rel of plainPaths) {
