@@ -309,7 +309,7 @@ final class LiveActivityController {
         Task { @MainActor in
             await target.update(
                 content,
-                alertConfiguration: alert ? AlertConfiguration(title: "兔子网关", body: "网关状态有更新") : nil
+                alertConfiguration: alert ? AlertConfiguration(title: "兔子网关", body: "网关状态有更新", sound: .default) : nil
             )
         }
     }

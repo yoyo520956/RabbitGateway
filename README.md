@@ -74,6 +74,17 @@ Info.plist 声明的系统权限都按需申请、不牵涉任何付费能力：
 > node tools/make-icon.mjs         # 重新生成 App 图标
 > node tools/make-zip.mjs          # 打包到交付目录
 > ```
+>
+> `validate-pbxproj.mjs` 还会检查三类「Xcode 打不开工程」的典型结构错误：
+>
+> | 错误 | 症状 | 规则 |
+> | --- | --- | --- |
+> | `PBXGroup.children` 引用了 `PBXBuildFile` | `-[PBXBuildFile group]: unrecognized selector` | 组的 children 只能是文件引用 / 子组 |
+> | `XCBuildConfiguration` 缺 `isa` | `missing required key 'isa'` | 每个对象都必须有 isa |
+> | `XCBuildConfiguration` 没写成 `buildSettings = { … }` + `name =` | Xcode 走 legacy 解析路径，`PBXBuildStyle.m` 断言崩溃 | 配置必须是嵌套字典且带 name |
+>
+> 另外，构建阶段的 `files` 必须引用 `PBXBuildFile`（不能是 `PBXFileReference`），
+> 校验脚本也会一并检查。
 
 ## 云端编译打包（GitHub Actions）
 

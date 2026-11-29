@@ -179,102 +179,109 @@ struct GatewayLiveActivityView: View {
     init() {}
 
     var body: some View {
-        ActivityConfiguration(for: GatewayActivityAttributes.self) { context in
-            // 锁屏实时活动
-            LockScreenActivityView()
-        } dynamicIsland: { context in
-            DynamicIsland {
-                // 展开态 · 左上
-                DynamicIslandExpandedRegion(.leading) {
-                    GlassIslandBadge(
-                        symbol: context.state.compactLeadingSymbol,
-                        tint: GatewayIslandTint.color(for: context.state)
-                    )
-                }
-                // 展开态 · 右上
-                DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(context.state.compactTrailingText)
-                            .font(.system(.caption, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                        Text("上下文 \(GatewayWidgetSnapshot.tokenText(context.state.contextTokens))")
-                            .font(.system(.caption2, design: .monospaced))
-                            .foregroundStyle(.secondary)
+        // 注意：ActivityConfiguration 有多个重载，用「跟踪闭包」写法会歧义，
+        // 导致 Content 泛型推导失败（编译器报 “does not conform to View”）。
+        // 因此这里显式写出 content: / dynamicIsland: 两个参数名。
+        ActivityConfiguration(
+            for: GatewayActivityAttributes.self,
+            content: { _ in
+                // 锁屏实时活动
+                LockScreenActivityView()
+            },
+            dynamicIsland: { context in
+                DynamicIsland {
+                    // 展开态 · 左上
+                    DynamicIslandExpandedRegion(.leading) {
+                        GlassIslandBadge(
+                            symbol: context.state.compactLeadingSymbol,
+                            tint: GatewayIslandTint.color(for: context.state)
+                        )
                     }
-                }
-                // 展开态 · 中间
-                DynamicIslandExpandedRegion(.center) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(context.state.expandedTitle)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text(context.state.expandedSubtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Text(context.state.expandedFooterText)
-                            .font(.system(.caption2, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                // 展开态 · 底部
-                DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: Theme.Space.sm) {
-                            IslandMetric(label: "重试", value: "\(context.state.retries)")
-                            IslandMetric(label: "失败", value: "\(context.state.failures)")
-                            IslandMetric(
-                                label: "上下文 tokens",
-                                value: GatewayWidgetSnapshot.tokenText(context.state.contextTokens)
-                            )
+                    // 展开态 · 右上
+                    DynamicIslandExpandedRegion(.trailing) {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(context.state.compactTrailingText)
+                                .font(.system(.caption, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                            Text("上下文 \(GatewayWidgetSnapshot.tokenText(context.state.contextTokens))")
+                                .font(.system(.caption2, design: .monospaced))
+                                .foregroundStyle(.secondary)
                         }
-                        Text("兔子网关 · 实时状态")
-                            .font(.system(size: 10))
-                            .foregroundStyle(.tertiary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } compactLeading: {
-                // 紧凑左：短状态 + 符号
-                HStack(spacing: 4) {
-                    Image(systemName: context.state.compactLeadingSymbol)
-                        .font(.system(size: 12, weight: .semibold))
-                    Text(context.state.compactLeadingText)
-                        .font(.system(size: 12, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .foregroundStyle(GatewayIslandTint.color(for: context.state))
-            } compactTrailing: {
-                // 紧凑右：本次运行时长
-                HStack(spacing: 4) {
-                    Text(context.state.compactTrailingText)
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .foregroundStyle(.secondary)
-            } minimal: {
-                // 最小形态：默认兔子标识；有重试 / 失败时换成数字
-                if context.state.minimalText.isEmpty {
-                    Image(systemName: context.state.minimalSymbol)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(GatewayIslandTint.color(for: context.state))
-                } else {
-                    ZStack {
-                        Circle().fill(GatewayIslandTint.color(for: context.state))
-                        Text(context.state.minimalText)
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundStyle(.white)
+                    // 展开态 · 中间
+                    DynamicIslandExpandedRegion(.center) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(context.state.expandedTitle)
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+                            Text(context.state.expandedSubtitle)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Text(context.state.expandedFooterText)
+                                .font(.system(.caption2, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // 展开态 · 底部
+                    DynamicIslandExpandedRegion(.bottom) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: Theme.Space.sm) {
+                                IslandMetric(label: "重试", value: "\(context.state.retries)")
+                                IslandMetric(label: "失败", value: "\(context.state.failures)")
+                                IslandMetric(
+                                    label: "上下文 tokens",
+                                    value: GatewayWidgetSnapshot.tokenText(context.state.contextTokens)
+                                )
+                            }
+                            Text("兔子网关 · 实时状态")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } compactLeading: {
+                    // 紧凑左：短状态 + 符号
+                    HStack(spacing: 4) {
+                        Image(systemName: context.state.compactLeadingSymbol)
+                            .font(.system(size: 12, weight: .semibold))
+                        Text(context.state.compactLeadingText)
+                            .font(.system(size: 12, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(GatewayIslandTint.color(for: context.state))
+                } compactTrailing: {
+                    // 紧凑右：本次运行时长
+                    HStack(spacing: 4) {
+                        Text(context.state.compactTrailingText)
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(.secondary)
+                } minimal: {
+                    // 最小形态：默认兔子标识；有重试 / 失败时换成数字
+                    if context.state.minimalText.isEmpty {
+                        Image(systemName: context.state.minimalSymbol)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(GatewayIslandTint.color(for: context.state))
+                    } else {
+                        ZStack {
+                            Circle().fill(GatewayIslandTint.color(for: context.state))
+                            Text(context.state.minimalText)
+                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .foregroundStyle(.white)
+                        }
                     }
                 }
+                .keylineTint(GatewayIslandTint.color(for: context.state))
             }
-            .keylineTint(GatewayIslandTint.color(for: context.state))
-        }
+        )
     }
 }
 

@@ -20,8 +20,8 @@ struct OceanBackground: View {
                     : [Color(hex: 0xF6F8FF), Color(hex: 0xE7ECFA)]
                 context.fill(
                     base,
-                    with: .linearGradient(
-                        .init(colors: stops),
+                    with: GraphicsContext.Shading.linearGradient(
+                        Gradient(colors: stops),
                         startPoint: CGPoint(x: size.width / 2, y: 0),
                         endPoint: CGPoint(x: size.width / 2, y: size.height)
                     )

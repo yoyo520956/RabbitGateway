@@ -171,100 +171,18 @@ struct ChannelsView: View {
                         : "\(channels.count) 个渠道 · 负载均衡 · 故障转移"
                 )
 
-                // 搜索
-                HStack(spacing: Theme.Space.sm) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
-                    TextField("搜索渠道 / 厂商 / 模型", text: $keyword)
-                        .font(Theme.display(.subheadline))
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    if !keyword.isEmpty {
-                        Button { keyword = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .padding(Theme.Space.sm)
-                .glassRow(cornerRadius: Theme.Radius.chip)
+                searchBar
 
-                // 筛选（全部 / 已启用 / 已禁用 / 按优先级 / 冷却中）
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Theme.Space.sm) {
-                        ForEach(ChannelFilter.allCases, id: \.self) { f in
-                            Button {
-                                filter = f
-                            } label: {
-                                HStack(spacing: 5) {
-                                    Image(systemName: f.symbol)
-                                        .font(.system(size: 11, weight: .semibold))
-                                    Text(f.rawValue)
-                                        .font(Theme.display(.caption, weight: .medium))
-                                }
-                                .padding(.horizontal, Theme.Space.sm)
-                                .padding(.vertical, 7)
-                                .background(Capsule().fill(filter == f ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(.ultraThinMaterial)))
-                                .overlay(Capsule().stroke(Color.white.opacity(filter == f ? 0.3 : 0.16), lineWidth: 1))
-                                .foregroundStyle(filter == f ? Color.white : Color.primary)
-                            }
-                        }
-                    }
-                }
+                filterBar
 
                 // 批量测活进度（只有进行中才出现）
                 if batchTesting {
                     batchProgressCard
                 }
 
-                if filtered.isEmpty {
-                    if channels.isEmpty {
-                        EmptyStateView(
-                            systemImage: "server.rack",
-                            title: "还没有渠道",
-                            message: "添加各厂商的 API Key，把所有免费模型聚合到一个本地网关。",
-                            action: { editing = Channel() },
-                            actionTitle: "新增渠道"
-                        )
-                        presetsCard
-                    } else {
-                        EmptyStateView(systemImage: "magnifyingglass", title: "没有匹配的渠道", message: "换个关键词或筛选条件试试。")
-                    }
-                } else {
-                    // 每秒刷新：冷却剩余倒计时 / 冷却中筛选随过期自动收敛
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        ForEach(filtered) { channel in
-                            channelRow(channel, now: context.date)
-                        }
-                    }
-                }
+                contentSection
 
-                HStack(spacing: Theme.Space.sm) {
-                    Button {
-                        editing = Channel()
-                    } label: {
-                        HStack(spacing: Theme.Space.xs) {
-                            Image(systemName: "plus")
-                            Text("新增渠道")
-                                .font(Theme.display(.subheadline, weight: .medium))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                    }
-                    .buttonStyle(GlassButtonStyle(compact: true))
-
-                    Button {
-                        showingBatchImport = true
-                    } label: {
-                        HStack(spacing: Theme.Space.xs) {
-                            Image(systemName: "rectangle.stack.badge.plus")
-                            Text("批量导入")
-                                .font(Theme.display(.subheadline, weight: .medium))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                    }
-                    .buttonStyle(PrimaryButtonStyle(compact: true))
-                }
+                actionButtons
             }
             .padding(Theme.Space.lg)
         }
@@ -310,6 +228,107 @@ struct ChannelsView: View {
         }
     }
 
+
+    // MARK: - 拆分子视图（body 太大时 Swift 编译器会类型检查超时，故拆开）
+
+    private var searchBar: some View {
+        // 搜索
+        HStack(spacing: Theme.Space.sm) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("搜索渠道 / 厂商 / 模型", text: $keyword)
+                .font(Theme.display(.subheadline))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+            if !keyword.isEmpty {
+                Button { keyword = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(Theme.Space.sm)
+        .glassRow(cornerRadius: Theme.Radius.chip)
+    }
+
+    private var filterBar: some View {
+        // 筛选（全部 / 已启用 / 已禁用 / 按优先级 / 冷却中）
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Space.sm) {
+                ForEach(ChannelFilter.allCases, id: \.self) { f in
+                    Button {
+                        filter = f
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: f.symbol)
+                                .font(.system(size: 11, weight: .semibold))
+                            Text(f.rawValue)
+                                .font(Theme.display(.caption, weight: .medium))
+                        }
+                        .padding(.horizontal, Theme.Space.sm)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(filter == f ? AnyShapeStyle(Theme.brandGradient) : AnyShapeStyle(.ultraThinMaterial)))
+                        .overlay(Capsule().stroke(Color.white.opacity(filter == f ? 0.3 : 0.16), lineWidth: 1))
+                        .foregroundStyle(filter == f ? Color.white : Color.primary)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var contentSection: some View {
+        if filtered.isEmpty {
+            if channels.isEmpty {
+                EmptyStateView(
+                    systemImage: "server.rack",
+                    title: "还没有渠道",
+                    message: "添加各厂商的 API Key，把所有免费模型聚合到一个本地网关。",
+                    action: { editing = Channel() },
+                    actionTitle: "新增渠道"
+                )
+                presetsCard
+            } else {
+                EmptyStateView(systemImage: "magnifyingglass", title: "没有匹配的渠道", message: "换个关键词或筛选条件试试。")
+            }
+        } else {
+            // 每秒刷新：冷却剩余倒计时 / 冷却中筛选随过期自动收敛
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                ForEach(filtered) { channel in
+                    channelRow(channel, now: context.date)
+                }
+            }
+        }
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: Theme.Space.sm) {
+            Button {
+                editing = Channel()
+            } label: {
+                HStack(spacing: Theme.Space.xs) {
+                    Image(systemName: "plus")
+                    Text("新增渠道")
+                        .font(Theme.display(.subheadline, weight: .medium))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+            }
+            .buttonStyle(GlassButtonStyle(compact: true))
+
+            Button {
+                showingBatchImport = true
+            } label: {
+                HStack(spacing: Theme.Space.xs) {
+                    Image(systemName: "rectangle.stack.badge.plus")
+                    Text("批量导入")
+                        .font(Theme.display(.subheadline, weight: .medium))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+            }
+            .buttonStyle(PrimaryButtonStyle(compact: true))
+        }
+    }
     // MARK: - 批量测活：toolbar 按钮 + 进度卡
 
     /// toolbar「测活全部」：测活中变成 ProgressView + 「N/M」
