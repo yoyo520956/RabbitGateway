@@ -91,6 +91,17 @@ for (const blk of src.matchAll(/^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{([\
 }
 if (isaMissing === 0) ok('每个对象都有 isa 键');
 
+// d) XCBuildConfiguration 必须是 buildSettings 嵌套字典 + name 键
+//    （否则 Xcode 走 legacy 解析路径，触发 PBXBuildStyle.m 断言崩溃）
+let cfgErrors = 0;
+for (const blk of src.matchAll(/^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{([\s\S]*?)\n\t\t\};/gm)) {
+  if (!/isa = XCBuildConfiguration;/.test(blk[2])) continue;
+  const body = blk[2];
+  if (!/buildSettings = \{/.test(body)) { cfgErrors++; fail('XCBuildConfiguration 缺 buildSettings 嵌套字典: ' + blk[1]); }
+  if (!/name = (Debug|Release);/.test(body)) { cfgErrors++; fail('XCBuildConfiguration 缺 name 键: ' + blk[1]); }
+}
+if (cfgErrors === 0) ok('XCBuildConfiguration 结构正确（buildSettings + name）');
+
 /* 4) 文件存在性（pbxproj 里 FileRef 的 path 是相对其所在 Group 的文件名，需在 Sources 树里按名字解析） */
 const swiftRefs = [...src.matchAll(/sourcecode\.swift; path = ([^;]+); sourceTree/g)].map((x) => x[1]);
 const sourcesRoot = path.join(appDir, 'Sources');

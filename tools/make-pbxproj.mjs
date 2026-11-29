@@ -149,11 +149,27 @@ function fmt(v) {
   if (Array.isArray(v)) return '(' + v.map((x) => fmt(x)).join(', ') + ')';
   return '"' + String(v).replace(/"/g, '\\"') + '"';
 }
-function settingsBlock(name, obj) {
+/* Xcode 的 XCBuildConfiguration 必须是这个形状：
+     某ID = {
+         isa = XCBuildConfiguration;
+         buildSettings = {
+             KEY = value;
+         };
+         name = Debug;
+     };
+   设置项必须嵌在 buildSettings 里、且必须有 name，
+   否则 Xcode 打开工程会走进 legacy 解析路径并触发
+   “ASSERTION FAILURE ... PBXBuildStyle.m” 断言崩溃。 */
+function settingsBlock(id, name, obj) {
   const keys = Object.keys(obj).sort();
   const entries = keys.map((k) => `\t\t\t\t${k} = ${fmt(obj[k])};`).join('\n');
-  // XCBuildConfiguration 必须带 isa，否则 Xcode 报 “missing required key 'isa'”
-  return `\t\t${name} = {\n\t\t\tisa = XCBuildConfiguration;\n${entries}\n\t\t};`;
+  return (
+    `\t\t${id} /* ${name} */ = {\n` +
+    `\t\t\tisa = XCBuildConfiguration;\n` +
+    `\t\t\tbuildSettings = {\n${entries}\n\t\t\t};\n` +
+    `\t\t\tname = ${name};\n` +
+    `\t\t};`
+  );
 }
 
 const projectSettingsCommon = {
@@ -273,10 +289,10 @@ lines.push('');
 
 /* Begin XCBuildConfiguration section */
 lines.push('/* Begin XCBuildConfiguration section */');
-lines.push(settingsBlock('Debug', projectDebug).replace(/\t\tDebug/, `\t\t${projDebugID} /* Debug */`));
-lines.push(settingsBlock('Release', projectRelease).replace(/\t\tRelease/, `\t\t${projReleaseID} /* Release */`));
-lines.push(settingsBlock('Debug', targetDebug).replace(/\t\tDebug/, `\t\t${targetDebugID} /* Debug */`));
-lines.push(settingsBlock('Release', targetRelease).replace(/\t\tRelease/, `\t\t${targetReleaseID} /* Release */`));
+lines.push(settingsBlock(projDebugID, 'Debug', projectDebug));
+lines.push(settingsBlock(projReleaseID, 'Release', projectRelease));
+lines.push(settingsBlock(targetDebugID, 'Debug', targetDebug));
+lines.push(settingsBlock(targetReleaseID, 'Release', targetRelease));
 lines.push('/* End XCBuildConfiguration section */');
 lines.push('');
 
