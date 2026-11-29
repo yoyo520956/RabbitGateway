@@ -157,6 +157,17 @@ async function downloadArtifact(repo, runId, name, outDir) {
   return written;
 }
 
+async function listJobs(repo, runId) {
+  const data = await api('GET', `/repos/${repo}/actions/runs/${runId}/jobs?per_page=50`);
+  for (const j of data.jobs || []) {
+    console.log(`\n■ ${j.name}  [${j.status}/${j.conclusion}]  (${j.html_url})`);
+    for (const s of j.steps || []) {
+      console.log(`   ${(s.conclusion || s.status || '-').padEnd(10)} ${s.name}`);
+    }
+  }
+  console.log('\n（失败的步骤可用网页查看完整日志：' + `https://github.com/${repo}/actions/runs/${runId}` + '）');
+}
+
 async function main() {
   if (!TOKEN) {
     console.error('缺少访问令牌：请设置环境变量 GITHUB_TOKEN=ghp_xxx');
@@ -165,7 +176,10 @@ async function main() {
   const repo = await resolveRepo();
   console.log('仓库：' + repo);
   if (cmd === 'runs') await listRuns(repo);
-  else if (cmd === 'watch') {
+  else if (cmd === 'jobs') {
+    const run = opt('run', '') || (await latestRun(repo)).id;
+    await listJobs(repo, run);
+  } else if (cmd === 'watch') {
     const run = opt('run', '') || (await latestRun(repo)).id;
     await watchRun(repo, run, Number(opt('timeout', '3600')));
   } else if (cmd === 'artifact') {
