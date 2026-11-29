@@ -209,13 +209,15 @@ const targetRelease = { ...targetSettingsCommon };
 
 /* ---------------- 资源引用 ---------------- */
 const resourceChildren = [];
+const resourcePhaseFiles = [];
 const resourceBuildFileLines = [];
 for (const rel of resourcePaths) {
   const refID = fileRef(rel, 'catalog');
   const bfID = objID('build:resource:' + rel);
   resourceBuildFileLines.push(`\t\t${bfID} /* ${rel} in Resources */ = {isa = PBXBuildFile; fileRef = ${refID} /* ${rel} */; };`);
-  // 组的 children 同样要引用 PBXFileReference，而不是 PBXBuildFile
+  // 组的 children 引用 PBXFileReference；构建阶段的 files 引用 PBXBuildFile，两者不能混用
   resourceChildren.push(`${refID} /* ${rel} */`);
+  resourcePhaseFiles.push(`${bfID} /* ${rel} in Resources */`);
 }
 const plainChildren = resourcePaths.length || plainPaths.length ? [] : [];
 for (const rel of plainPaths) {
@@ -276,7 +278,7 @@ lines.push('');
 
 /* Begin PBXResourcesBuildPhase section */
 lines.push('/* Begin PBXResourcesBuildPhase section */');
-lines.push(`\t\t${resourcesPhaseID} /* Resources */ = {\n\t\t\tisa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n${resourceChildren.map((c) => `\t\t\t\t${c},`).join('\n')}\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};`);
+lines.push(`\t\t${resourcesPhaseID} /* Resources */ = {\n\t\t\tisa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n${resourcePhaseFiles.map((c) => `\t\t\t\t${c},`).join('\n')}\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};`);
 lines.push('/* End PBXResourcesBuildPhase section */');
 lines.push('');
 

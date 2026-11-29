@@ -102,6 +102,21 @@ for (const blk of src.matchAll(/^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{([\
 }
 if (cfgErrors === 0) ok('XCBuildConfiguration 结构正确（buildSettings + name）');
 
+// e) 构建阶段的 files 列表必须全是 PBXBuildFile（混入 PBXFileReference 会让 Xcode 崩）
+let phaseErrors = 0;
+for (const ph of src.matchAll(/isa = PBX(?:Sources|Resources|Frameworks)BuildPhase;([\s\S]*?)\n\t\t\};/g)) {
+  const fm = ph[1].match(/files = \(([\s\S]*?)\);/);
+  if (!fm) continue;
+  for (const f of fm[1].matchAll(/([0-9A-F]{24})/g)) {
+    const t = isaOf.get(f[1]);
+    if (t !== 'PBXBuildFile') {
+      phaseErrors++;
+      fail('构建阶段 files 里出现 ' + (t || '未定义对象') + '（应为 PBXBuildFile）: ' + f[1]);
+    }
+  }
+}
+if (phaseErrors === 0) ok('构建阶段 files 全部指向 PBXBuildFile');
+
 /* 4) 文件存在性（pbxproj 里 FileRef 的 path 是相对其所在 Group 的文件名，需在 Sources 树里按名字解析） */
 const swiftRefs = [...src.matchAll(/sourcecode\.swift; path = ([^;]+); sourceTree/g)].map((x) => x[1]);
 const sourcesRoot = path.join(appDir, 'Sources');
