@@ -81,6 +81,16 @@ for (const g of src.matchAll(/isa = PBXGroup;([\s\S]*?)\n\t\t\};/g)) {
 }
 if (typeErrors === 0) ok('对象类型约束正确（组→文件引用、build file→文件引用）');
 
+// c) objects 里的每个对象都必须带 isa（漏掉会报 “missing required key 'isa'”）
+let isaMissing = 0;
+for (const blk of src.matchAll(/^\t\t([0-9A-F]{24})(?: \/\* [^*]* \*\/)? = \{([\s\S]*?)\n\t\t\};/gm)) {
+  if (!/\bisa = [A-Za-z]+;/.test(blk[2])) {
+    isaMissing++;
+    fail('对象缺少 isa 键: ' + blk[1] + '  →  ' + blk[0].split('\n')[0].trim());
+  }
+}
+if (isaMissing === 0) ok('每个对象都有 isa 键');
+
 /* 4) 文件存在性（pbxproj 里 FileRef 的 path 是相对其所在 Group 的文件名，需在 Sources 树里按名字解析） */
 const swiftRefs = [...src.matchAll(/sourcecode\.swift; path = ([^;]+); sourceTree/g)].map((x) => x[1]);
 const sourcesRoot = path.join(appDir, 'Sources');

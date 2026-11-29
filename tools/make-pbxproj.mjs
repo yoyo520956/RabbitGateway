@@ -152,7 +152,8 @@ function fmt(v) {
 function settingsBlock(name, obj) {
   const keys = Object.keys(obj).sort();
   const entries = keys.map((k) => `\t\t\t\t${k} = ${fmt(obj[k])};`).join('\n');
-  return `\t\t${name} = {\n${entries}\n\t\t};`;
+  // XCBuildConfiguration 必须带 isa，否则 Xcode 报 “missing required key 'isa'”
+  return `\t\t${name} = {\n\t\t\tisa = XCBuildConfiguration;\n${entries}\n\t\t};`;
 }
 
 const projectSettingsCommon = {
