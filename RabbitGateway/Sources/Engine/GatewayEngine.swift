@@ -474,7 +474,8 @@ final class GatewayEngine {
                     // 取消：不冷却、不标记 Key 失败、不重试，直接抛出
                     if Task.isCancelled || error is CancellationError { throw CancellationError() }
 
-                    let kind = GatewayEngine.classify(error: error)
+                    let caught: Error = error
+                    let kind: FailureKind = GatewayEngine.classify(error: caught)
                     let latencyMs = Int(Date().timeIntervalSince(started) * 1000)
                     traces.append(AttemptTrace(
                         channelName: channel.name, vendor: channel.vendor.rawValue, keySuffix: suffix,
@@ -632,7 +633,8 @@ final class GatewayEngine {
                 case .aborted(let partial, let promptTokens, let completionTokens, let latencyMs, let error):
                     if Task.isCancelled || error is CancellationError { throw CancellationError() }
 
-                    let kind = GatewayEngine.classify(error: error)
+                    let caught: Error = error
+                    let kind: FailureKind = GatewayEngine.classify(error: caught)
                     traces.append(AttemptTrace(
                         channelName: channel.name, vendor: channel.vendor.rawValue, keySuffix: suffix,
                         latencyMs: latencyMs, status: statusCode(of: error), kind: kind,
@@ -900,7 +902,8 @@ final class GatewayEngine {
             return GenericOutcome(summary: summary, latencyMs: latencyMs, channelName: channel.name, rawBytes: data.count)
         } catch {
             if Task.isCancelled || error is CancellationError { throw CancellationError() }
-            let kind = GatewayEngine.classify(error: error)
+            let caught: Error = error
+            let kind: FailureKind = GatewayEngine.classify(error: caught)
             let latencyMs = Int(Date().timeIntervalSince(started) * 1000)
             let trace = AttemptTrace(
                 channelName: channel.name, vendor: channel.vendor.rawValue, keySuffix: suffix,
@@ -1458,7 +1461,8 @@ final class GatewayEngine {
 
     /// 全部尝试都失败（或未开启流式故障转移）时的错误日志，同样带上 attempts
     private func recordErrorLog(store: DataStore, model: String, token: Token?, error: Error, attempts: [AttemptTrace], stream: Bool) {
-        let kind = GatewayEngine.classify(error: error)
+        let caught: Error = error
+        let kind: FailureKind = GatewayEngine.classify(error: caught)
         let last = attempts.last
         let channelID = last.flatMap { trace in
             store.data.channels.first { $0.name == trace.channelName }?.id.uuidString
