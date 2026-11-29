@@ -42,13 +42,11 @@ struct OceanBackground: View {
                     p.addEllipse(in: rect)
                     context.fill(
                         p,
-                        with: .radialGradient(
-                            .init(
-                                colors: [blob.color.opacity(isDark ? 0.30 : 0.20), blob.color.opacity(0)],
-                                center: CGPoint(x: cx, y: cy),
-                                startRadius: 0,
-                                endRadius: r
-                            )
+                        with: GraphicsContext.Shading.radialGradient(
+                            colors: [blob.color.opacity(isDark ? 0.30 : 0.20), blob.color.opacity(0)],
+                            center: CGPoint(x: cx, y: cy),
+                            startRadius: 0,
+                            endRadius: r
                         )
                     )
                 }

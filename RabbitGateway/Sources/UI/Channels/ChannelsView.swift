@@ -286,7 +286,7 @@ struct ChannelsView: View {
                     action: { editing = Channel() },
                     actionTitle: "新增渠道"
                 )
-                presetsCard
+                presetsCard()
             } else {
                 EmptyStateView(systemImage: "magnifyingglass", title: "没有匹配的渠道", message: "换个关键词或筛选条件试试。")
             }
