@@ -399,7 +399,7 @@ enum ModelCatalog {
         ModelSpec(model: "baichuan4-air", vendor: "百川智能", contextK: 128, maxOutputK: 0, inputPrice: 0, outputPrice: 0, capabilities: [.chat, .tools], aliases: ["Baichuan4-Air"], note: "以官网为准"),
         ModelSpec(model: "baichuan3-turbo-128k", vendor: "百川智能", contextK: 128, maxOutputK: 0, inputPrice: 0, outputPrice: 0, capabilities: [.chat, .tools, .longContext], aliases: [], note: "以官网为准"),
         ModelSpec(model: "baichuan-m3plus", vendor: "百川智能", contextK: 0, maxOutputK: 0, inputPrice: 0, outputPrice: 0, capabilities: [.chat], aliases: [], note: "官网「海纳百川计划」免费使用 M3Plus API（申请制）"),
-        ModelSpec(model: "spark-max-32k", vendor: "讯飞星火", contextK: 32, maxOutputK: 0, inputPrice: 0, outputPrice: 0, capabilities: [.chat], aliases: ["Spark-Max-32K"], note: "以官网为准")
+        ModelSpec(model: "spark-max-32k", vendor: "讯飞星火", contextK: 32, maxOutputK: 0, inputPrice: 0, outputPrice: 0, capabilities: [.chat], aliases: ["Spark-Max-32K"], note: "以官网为准"),
         ModelSpec(model: "SenseNova", vendor: "商汤", contextK: 0, maxOutputK: 0, inputPrice: 0, outputPrice: 0, capabilities: [.chat, .vision, .tools], aliases: ["sensenova", "SenseNova-5.5", "sensenova-v6"], note: "商汤日日新 SenseNova 系列（V5.5/V6 多档，新用户常有免费额度）；价以官网为准"),
     ]
 
@@ -1217,9 +1217,9 @@ enum ModelCatalog {
         spec("grok-4", vXAI, 256, 256, 3, 15, [.chat, .vision, .tools, .thinking],
              ["grok4"], "256K 上下文；带视觉"),
         spec("grok-4-fast", vXAI, 2000, 64, 0.2, 0.5, [.chat, .tools, .thinking],
-        spec("grok-4.1-fast", vXAI, 0, 0, 0, 0, [.chat, .vision, .tools, .thinking],
-             ["grok-4.1-fast"], "2026 在售；价格与上下文以官网为准（4-fast 为 2M 上下文、$0.2/$0.5）"),
              ["grok4-fast"], "2M 上下文；统一推理档"),
+        spec("grok-4.1-fast", vXAI, 0, 0, 0, 0, [.chat, .vision, .tools, .thinking],
+             ["grok-4.1-fast"], "2026 在售；价格与上下文以官网为准"),
         spec("grok-3", vXAI, 128, 32, 3, 15, [.chat, .tools, .thinking],
              ["grok3"], "推理可关"),
         spec("grok-3-mini", vXAI, 128, 32, 0.3, 0.5, [.chat, .thinking],

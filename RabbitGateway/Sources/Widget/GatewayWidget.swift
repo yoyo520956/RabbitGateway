@@ -501,7 +501,16 @@ struct WidgetMetric: View {
 
 // MARK: - 预览
 
-#Preview(as: [.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular]) {
+// #Preview(as:) 只接受单个 WidgetFamily，不能传数组；
+// 想预览多种尺寸就写多个 #Preview。
+#Preview(as: .systemMedium) {
+    GatewayWidget()
+} timeline: {
+    GatewayWidgetEntry.placeholder
+    GatewayWidgetEntry.empty
+}
+
+#Preview(as: .accessoryCircular) {
     GatewayWidget()
 } timeline: {
     GatewayWidgetEntry.placeholder

@@ -408,7 +408,9 @@ struct ChannelModelRate: Identifiable, Codable, Equatable {
 
 // MARK: - 仪表盘统计
 
-struct DashboardStats: Equatable {
+// 注意：calls7d 是元组数组，元组不支持自动合成 Equatable，
+// 所以这里不能声明 Equatable（否则编译报 “does not conform to protocol 'Equatable'”）。
+struct DashboardStats {
     var channelsTotal = 0
     var channelsEnabled = 0
     var channelsDisabledByFailure = 0

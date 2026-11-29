@@ -13,35 +13,43 @@ struct GatewayShortcutsProvider: AppShortcutsProvider {
     /// 快捷指令磁贴颜色：取兔子的橙色。
     static var shortcutTileColor: ShortcutTileColor = .orange
 
+    // iOS 17+ 的 AppShortcut 初始化器签名：
+    // init(intent:phrases:shortTitle:systemImageName:)
+    // 没有 subtitle 参数，phrases 必填且短语里要带上应用名（\.applicationName）。
     static var appShortcuts: [AppShortcut] = [
+        // 用本地默认渠道模型提问
         AppShortcut(
             intent: AskGatewayIntent(),
+            phrases: [AppShortcutPhrase("用\(.applicationName)问兔子网关")],
             shortTitle: "问兔子网关",
-            subtitle: "用本地默认渠道模型提问",
             systemImageName: "bubble.left.and.bubble.right.fill"
         ),
+        // 渠道、令牌、今日请求与运行时长
         AppShortcut(
             intent: GatewayStatusIntent(),
+            phrases: [AppShortcutPhrase("查看\(.applicationName)状态")],
             shortTitle: "网关状态",
-            subtitle: "渠道、令牌、今日请求与运行时长",
             systemImageName: "heart.text.square"
         ),
+        // 一键启用或停用全部渠道
         AppShortcut(
             intent: ToggleAllChannelsIntent(),
+            phrases: [AppShortcutPhrase("开关\(.applicationName)的全部渠道")],
             shortTitle: "开关全部渠道",
-            subtitle: "一键启用或停用全部渠道",
             systemImageName: "switch.2"
         ),
+        // 并发 2 试调全部已启用渠道
         AppShortcut(
             intent: TestAllChannelsIntent(),
+            phrases: [AppShortcutPhrase("测试\(.applicationName)的全部渠道")],
             shortTitle: "测试全部渠道",
-            subtitle: "并发 2 试调全部已启用渠道",
             systemImageName: "wind"
         ),
+        // 最近一条请求日志摘要进剪贴板
         AppShortcut(
             intent: CopyLastLogIntent(),
+            phrases: [AppShortcutPhrase("复制\(.applicationName)的最近日志")],
             shortTitle: "复制最近日志",
-            subtitle: "最近一条请求日志摘要进剪贴板",
             systemImageName: "doc.on.doc"
         )
     ]
