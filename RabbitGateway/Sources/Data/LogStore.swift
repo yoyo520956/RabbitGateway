@@ -27,7 +27,8 @@ final class LogStore {
         decoder.dateDecodingStrategy = .iso8601
         var loaded: [LogEntry] = []
         for line in text.split(separator: "\n") {
-            guard let d = Data(line.utf8), let e = try? decoder.decode(LogEntry.self, from: d) else { continue }
+            let d = Data(line.utf8)
+            guard let e = try? decoder.decode(LogEntry.self, from: d) else { continue }
             loaded.append(e)
         }
         entries = loaded.reversed()

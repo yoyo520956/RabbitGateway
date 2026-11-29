@@ -42,16 +42,17 @@ enum L10nLang: String, Codable, CaseIterable, Identifiable {
 enum L10n {
 
     /// 取词条；args 按顺序替换 %@。
-    /// LocalizationStore 是 @MainActor 隔离的，读取当前语言必须回到主线程。
-    @MainActor
     static func t(_ key: String, _ args: String...) -> String {
+        t(key, args: args)
+    }
+
+    /// 取词条（参数以数组形式传入；Swift 不支持把数组展开给变参参数，所以单独提供这个重载）
+    static func t(_ key: String, args: [String]) -> String {
         let table = table(for: LocalizationStore.shared.resolvedLang)
         let text = table[key] ?? zhHansTable[key]
         guard var resolved = text else { return "缺失:\(key)" }
-        if !args.isEmpty {
-            for arg in args {
-                resolved = resolved.replacingOccurrences(of: "%@", with: arg, options: .literal, range: nil)
-            }
+        for arg in args {
+            resolved = resolved.replacingOccurrences(of: "%@", with: arg, options: .literal, range: nil)
         }
         return resolved
     }
@@ -344,7 +345,6 @@ enum L10n {
 // MARK: - 语言状态
 
 /// 当前语言状态：.system 时按系统首选语言解析。
-@MainActor
 @Observable
 final class LocalizationStore {
 
@@ -379,7 +379,7 @@ final class LocalizationStore {
 
     /// 取词条
     func t(_ key: String, _ args: String...) -> String {
-        L10n.t(key, args...)
+        L10n.t(key, args: args)
     }
 }
 
@@ -396,7 +396,7 @@ struct L10nText: View {
     }
 
     var body: some View {
-        Text(L10n.t(key, args...))
+        Text(L10n.t(key, args: args))
     }
 }
 
@@ -442,7 +442,6 @@ struct L10nLabel: View {
 extension View {
     /// navigationTitle 只接受 Text / String，不能直接塞自定义 View，
     /// 所以这里用 Text(L10n.t(...))；因为 t() 读了 LocalizationStore，语言切换时会自动刷新。
-    @MainActor
     func l10nTitle(_ key: String) -> some View {
         self.navigationTitle(Text(L10n.t(key)))
     }
