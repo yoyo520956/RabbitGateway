@@ -43,7 +43,9 @@ function walk(dir, base, out = []) {
   return out;
 }
 const sourcesRoot = path.join(appDir, 'Sources');
-const swiftFiles = walk(sourcesRoot, sourcesRoot).filter((f) => f.endsWith('.swift'));
+// `.disabled.swift` 结尾的文件不进编译目标（代码留档，等将来放进 Widget Extension 再启用）
+const swiftFiles = walk(sourcesRoot, sourcesRoot).filter((f) => f.endsWith('.swift') && !f.endsWith('.disabled.swift'));
+const disabledFiles = walk(sourcesRoot, sourcesRoot).filter((f) => f.endsWith('.disabled.swift'));
 if (swiftFiles.length === 0) {
   console.error('没有找到任何 Swift 文件，检查目录：' + sourcesRoot);
   process.exit(1);
@@ -315,4 +317,7 @@ fs.writeFileSync(outPath, lines.join('\n'));
 
 console.log('written', path.relative(repoRoot, outPath));
 console.log('Swift 文件:', swiftFiles.length, swiftFiles.map((f) => '\n  - ' + f).join(''));
+if (disabledFiles.length) {
+  console.log('未编入目标（.disabled.swift）:', disabledFiles.length, disabledFiles.map((f) => '\n  - ' + f).join(''));
+}
 console.log('资源:', resourcePaths.length, '· 其它引用:', plainPaths.length);

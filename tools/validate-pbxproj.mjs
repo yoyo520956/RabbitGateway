@@ -146,12 +146,16 @@ for (const f of diskFiles) {
 }
 ok("Swift 源码检查完成（括号配平 + 关键字，" + diskFiles.length + " 个文件）");
 
-/* 6) 反向检查：磁盘上的 Swift 文件必须都编入 pbxproj（防止新增文件漏进编译目标） */
+/* 6) 反向检查：磁盘上的 Swift 文件必须都编入 pbxproj（防止新增文件漏进编译目标）
+       `.disabled.swift` 是有意留档、不编入目标的，跳过。 */
 const refNames = new Set(swiftRefs.map((r) => path.basename(r)));
+let disabledCount = 0;
 for (const f of diskFiles) {
+  if (f.endsWith('.disabled.swift')) { disabledCount++; continue; }
   if (!refNames.has(path.basename(f))) fail("磁盘文件未编入工程: " + path.relative(appDir, f));
 }
-ok("磁盘 Swift 文件全部编入工程（" + diskFiles.length + " 个）");
+ok("磁盘 Swift 文件全部编入工程（" + (diskFiles.length - disabledCount) + " 个）");
+if (disabledCount) ok("留档未编入目标的文件: " + disabledCount + " 个（.disabled.swift）");
 ok('Swift 源码括号配平检查完成（区分字符串/注释/插值，' + diskFiles.length + ' 个文件）');;
 console.log(failed === 0 ? '\n全部通过 ✔' : '\n失败 ' + failed + ' 项');
 process.exit(failed === 0 ? 0 : 1);
