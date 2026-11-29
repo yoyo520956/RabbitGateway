@@ -418,10 +418,10 @@ struct LogsView: View {
     private var exportMenu: some View {
         let entries = allFiltered
         return Menu {
-            ShareLink(item: LogsCSVFile(data: Data(renderCSV(entries).utf8)), preview: SharePreview("导出日志 CSV")) {
+            ShareLink(item: LogsCSVFile(data: renderCSV(entries)), preview: SharePreview("导出日志 CSV")) {
                 Label("导出 CSV", systemImage: "tablecells")
             }
-            ShareLink(item: LogsJSONFile(data: Data(renderJSON(entries).utf8)), preview: SharePreview("导出日志 JSON")) {
+            ShareLink(item: LogsJSONFile(data: renderJSON(entries)), preview: SharePreview("导出日志 JSON")) {
                 Label("导出 JSON", systemImage: "curlybraces")
             }
         } label: {

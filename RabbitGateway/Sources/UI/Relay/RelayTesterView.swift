@@ -1142,11 +1142,12 @@ struct RelayTesterView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var caret: some View {
+    // 注意：caret 必须是 Text（要和 Text(output) + caret 拼接），
+    // 所以用 foregroundColor 而不是 opacity —— 后者会把 Text 变成 some View。
+    private var caret: Text {
         guard phase == .running else { return Text("") }
         return Text("▍")
-            .foregroundStyle(Theme.brandCyan)
-            .opacity(blink ? 1 : 0.15)
+            .foregroundColor(Theme.brandCyan.opacity(blink ? 1 : 0.15))
     }
 
     /// 失败路径的引导：完整痕迹去「日志」页看
